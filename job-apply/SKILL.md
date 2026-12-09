@@ -15,9 +15,11 @@ Turn the master resume into a 1-page resume tailored to one job. It must score a
 
 ## Source of truth
 
-- Read `references/master-resume.md` (relative to this skill folder). It is the only source for facts about the candidate.
+- Read `references/master-resume.md` (relative to this skill folder). It is the primary source for facts about the candidate.
+- `references/resume-bullets.md` holds reserve bullets. Use one only when the master has no bullet, or only a weak one, for a `must` keyword or key responsibility. Follow that file's "When to use" rules. Its "Verify before use" items need the user's confirmation first.
 - Never invent or inflate metrics, tools, titles, dates, team sizes, or scope. Never add a skill listed under "Not experienced".
-- A tailored bullet may reword, merge, or trim master bullets, but every claim must trace to a master line.
+- A tailored bullet may reword, merge, or trim master or reserve bullets, but every claim must trace to a line in one of those two files.
+- Every bullet must be something the user can explain in an interview: the problem, their part, the fix, and the result.
 - If a bullet needs a number the master lacks, ask the user once, batched with any other questions. If there is no answer, write it without a number.
 - When the user supplies a new fact or metric, suggest adding it to `master-resume.md`.
 
@@ -34,7 +36,7 @@ Build a keyword list before writing anything:
 
 1. Hard skills and tools from the job (languages, frameworks, databases, cloud, practices like CI/CD or TDD). Tag each `must` or `nice`.
 2. Role phrases repeated in the job (e.g. "multi-tenant SaaS", "API design", "ownership").
-3. For each keyword, mark `covered` (explicit master evidence), `adjacent` (related evidence; use honest wording only), or `missing`.
+3. For each keyword, mark `covered` (explicit master evidence), `reserve` (evidence only in `resume-bullets.md`), `adjacent` (related evidence; use honest wording only), or `missing`.
 
 Fit gate: if fewer than half the `must` keywords are covered, stop. Report the gaps in a few lines and ask whether to continue anyway.
 
@@ -95,7 +97,7 @@ Fit gate: if fewer than half the `must` keywords are covered, stop. Report the g
 2. **ATS parse:** extract PDF text (e.g. `pdftotext -layout`). Confirm reading order is correct, headings are present, and no characters are garbled.
 3. **Keyword coverage:** count covered `must` keywords that appear in the extracted text. Below 80% with covered keywords left unused → revise.
 4. **Tone scan:** search the text for every banned word and em dash. Fix any hit.
-5. **Truth check:** every bullet maps to a master line. Remove anything that doesn't.
+5. **Truth check:** every bullet maps to a master or reserve line. Remove anything that doesn't, and any "Verify before use" item the user hasn't confirmed.
 6. **Recruiter scan:** the top third of the page alone should show title match, years, core stack, and one strong number.
 
 ## Output
@@ -107,6 +109,7 @@ Deliver the PDF and DOCX, then only this:
 
 - ATS match: [X of Y] must-have keywords
 - Missing: [must-haves not covered, comma-separated, or "None"]
+- Reserve used: [reserve bullets used, a few words each, or "None"]
 - Changes:
   - [what was added, reordered, or cut — 3–5 short lines]
 - Ask: [any metric or fact needed to strengthen a bullet, or omit this line]
