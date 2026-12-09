@@ -1,6 +1,6 @@
 ---
 name: job-match
-description: Match one job (URL, pasted job description, or current browser tab) against the user's resume and give a complete minimal verdict with eligibility, basics, matches and gaps in one response.
+description: Match one job (URL, pasted job description, or current browser tab) against the user's resume with a minimal verdict, or triage a whole job list with `all` into an apply/skip table.
 ---
 
 # Job Match
@@ -10,7 +10,15 @@ description: Match one job (URL, pasted job description, or current browser tab)
 - `/job-match [job URL]` — fetch and match that posting
 - `/job-match [pasted job description]` — match the pasted text
 - `/job-match` or `/job-match tab` — match the job open in the current browser tab
+- `/job-match all` — triage the job list open in the current browser tab
+- `/job-match all [list URL]` — triage a job list page
+- `/job-match all [pasted content]` — triage pasted content with many jobs
 - Optional: `resume: backend | full_stack` (default `full_stack`)
+
+## Routing
+
+- First word is `all` → follow **All Mode** at the end of this file only. Skip Steps 1–4, Rules and Output.
+- Anything else → follow Steps 1–4, Rules and Output. All Mode does not apply.
 
 ## Configuration
 
@@ -90,3 +98,42 @@ Verdict: [Apply / Apply after tailoring / Skip] — [X of Y must-haves]
 - Gaps: [missing or partial must-haves, comma-separated]
 - Link: [job URL, or "Pasted" / current tab URL]
 ```
+
+## All Mode
+
+Only for `/job-match all`. Triages job cards from a list; does not change single-job matching.
+
+### A1 — Get the list
+
+- No argument → read the active browser tab's page text (preferred browser first). If it is a single posting, not a list, treat it as one card.
+- URL → WebFetch; if blocked or empty, open it in the preferred browser and read the page text.
+- Pasted content → use as-is.
+
+### A2 — Extract cards
+
+- Split into one card per job. Extract company, job title, location, employment hints (contract, freelance, part-time), and job link.
+- Use only what each card shows. Link is `Not stated` when the card has none.
+- Remove duplicates (same link, or same company + title).
+- Do not open individual postings and do not load the resume.
+
+### A3 — Verdict per card
+
+- `Skip` — location limited to regions excluding Bangladesh (e.g. US-only, a US state, EU-only), contract/freelance/part-time, agency/outsourcing, WordPress-focused, or title outside backend/full-stack (PHP, Laravel, Node.js, React)
+- `Apply` — location worldwide, APAC, Asia, Bangladesh, or remote with no region, and title fits backend/full-stack
+- Apply means open it next with `/job-match [link]` for the full match.
+
+### A4 — Output
+
+Use exactly this format. Nothing before or after it. Apply rows first, then Skip. Reason is a few words.
+
+```md
+## Results
+
+[N] discovered, [N] apply, [N] skip
+
+| Company | Job title | Verdict | Reason | Link |
+| ------- | --------- | ------- | ------ | ---- |
+| [ ]     | [ ]       | [Apply / Skip] | [ ] | [URL / Not stated] |
+```
+
+If no job cards are found, say exactly: `No job listings found.`

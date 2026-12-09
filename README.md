@@ -30,6 +30,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/saas-idea`  | SaaS Idea Finder     | Guided interview to discover, validate, and shape a SaaS idea |
 | `/job-interview` | Job Interview     | Realistic, company-aware mock interview with a scored report  |
 | `/job-match`  | Job Match            | Match a job URL, pasted description, or browser tab to your resume |
+| `/job-match all` | Job Match (list)  | Triage a job list (tab, list URL, or pasted) into apply/skip  |
 
 ### Examples
 
@@ -42,5 +43,6 @@ Skills are invoked in chat with `/` followed by the skill name:
 /job-interview Stripe https://stripe.com/jobs/listing/... system design
 /job-match https://jobs.example.com/backend-engineer
 /job-match tab
+/job-match all
 
 ```
