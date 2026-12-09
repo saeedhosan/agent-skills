@@ -17,7 +17,7 @@ description: Match one job (URL, pasted job description, or current browser tab)
 
 ## Routing
 
-- First word is `all` → follow **All Mode** at the end of this file only. Skip Steps 1–4, Rules and Output.
+- First word is `all` → follow the Location Rule and **All Mode** at the end of this file only. Skip Steps 1–4, Rules and Output.
 - Anything else → follow Steps 1–4, Rules and Output. All Mode does not apply.
 
 ## Configuration
@@ -40,6 +40,12 @@ candidate:
   no_degree_required: true
   avoid: agencies, outsourcing, freelance, WordPress-focused
 ```
+
+## Location Rule (both modes)
+
+- A location shown in a job header or card (e.g. `Poland (Remote)`, `Idaho, United States`) is NOT a restriction. Job boards like LinkedIn show the company's or the search's location there.
+- Location is restricted only when the job text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, a required timezone overlap that rules out UTC+6, or a similar explicit limit that excludes Bangladesh.
+- No explicit restriction → treat as `Unclear`, never `Not eligible` or `Skip`.
 
 ## Step 1 — Detect input
 
@@ -65,7 +71,8 @@ candidate:
 2. Eligibility for the candidate's location:
    - `Confirmed` — worldwide, Asia, APAC, or Bangladesh named
    - `Unclear` — remote with no region stated
-   - `Not eligible` — US-only, EU-only, countries excluding Bangladesh, or timezone overlap that rules out UTC+6
+   - `Not eligible` — explicit restriction excluding Bangladesh, per the Location Rule
+   - Header-only locations follow the Location Rule (`Unclear`)
 3. List the posting's must-have requirements and check each against explicit resume evidence.
 4. Verdict:
    - `Skip` — Not eligible, degree required, not full-time, agency/freelance/WordPress-focused, or fewer than half the must-haves covered
@@ -118,8 +125,7 @@ Only for `/job-match all`. Triages job cards from a list; does not change single
 
 ### A3 — Verdict per card
 
-- A card's location (e.g. `Poland (Remote)`, `Idaho, United States`) is NOT a restriction. Job boards like LinkedIn show the company's or the search's location there. Never skip because of it.
-- Location counts as restricted only when the card text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, or a similar explicit limit that excludes Bangladesh.
+- Apply the Location Rule to each card. Never skip on the card's location alone.
 - `Skip` — explicit location restriction excluding Bangladesh, contract/freelance/part-time, agency/outsourcing, WordPress-focused, or title outside backend/full-stack (PHP, Laravel, Node.js, React)
 - `Apply` — everything else whose title fits backend/full-stack
 - Apply means open it next with `/job-match [link]` for the full match.
