@@ -75,7 +75,7 @@ Use exactly this format. Nothing before or after it. Omit `Gaps` only when every
 ## [Company] — [Job title]
 
 Verdict: [Apply / Apply after tailoring / Skip] — [X of Y must-haves]
-- Eligibility: [Confirmed / Unclear / Not eligible] — [region as stated]
+  - Eligibility: [Confirmed / Unclear / Not eligible] — [region as stated]
   - Employment: [ ]
   - Work mode: [ ]
   - Degree: [ ]
