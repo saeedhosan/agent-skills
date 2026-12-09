@@ -16,21 +16,18 @@ Keep the user's Google Sheet job tracker accurate with as little typing as possi
 - `/job-tracker stats` — summary of the last 30 days
 - `/job-tracker` with no argument — show `follow-ups`, then `stats`
 
-## Configuration
+## Data
 
-```yaml
-sheet:
-  id: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
-  tab: Sheet1
-  header_row: 1
-resumes_folder: 1g4ZVWoL_lcGO7CHZXQVYUspm3CNF2sSV   # Drive folder for tailored resume PDFs
-date_format: "Mon D, YYYY"                          # e.g. Dec 9, 2026
-follow_up:
-  first_after_days: 7
-  next_after_days: 7      # counted from Last contact
-  max_follow_ups: 2
-  ghosted_after_days: 30  # from Applied at, with no reply
-```
+Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
+
+Settings used:
+
+- `tracker.sheet_id`, `tracker.tab` — the Google Sheet (header row is row 1)
+- `tracker.resumes_folder` — Drive folder for tailored resume PDFs
+- `tracker.date_format` — e.g. `Mon D, YYYY` → Dec 9, 2026
+- `follow_up.first_after_days`, `next_after_days` (from Last contact), `max_follow_ups`, `ghosted_after_days` (from Applied at, with no reply)
+
+If `tracker.sheet_id` is empty, tell the user to run `/job-setup edit tracker`.
 
 ## Columns
 
@@ -48,7 +45,7 @@ Read row 1 each run and map columns by header name, not by letter. Expected head
 | Gaps | Missing must-have skills, comma-separated, or `-` |
 | Resume Version | Drive link to the exact resume sent, or the version name |
 | Notes / Next Steps | Short next action or context |
-| Location | Work mode and region, e.g. `Remote - Global`, `Onsite - Dhaka` |
+| Location | Work mode and region, e.g. `Remote - Global`, `Onsite - [city]` |
 | Match Score % | ATS match from `/job-apply`, e.g. `90%`, or `-` |
 | Other sources | Other links to the same job |
 | HR Email | Recruiter or HR contact |
@@ -65,14 +62,14 @@ The sheet has a dropdown with exactly these values. Never write any other status
 
 ## Reading dates
 
-Existing rows use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `date_format`.
+Existing rows may use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `tracker.date_format`.
 
 ## add
 
 1. Get the job text: WebFetch the URL; if blocked or empty (LinkedIn, JS-heavy ATS), read it in the browser. For `tab`, read the active tab. For pasted text, use it as-is.
 2. Extract Company, Role, Location (work mode + region as stated; `Remote - missing` if remote with no region), and the cleanest Job Link (strip tracking parameters; LinkedIn → `https://www.linkedin.com/jobs/view/<id>/`).
 3. Duplicate check: same Job Link, or same Company + Role. If found, show the existing row and ask whether to update it instead.
-4. Fill from `/job-apply` if it ran in this session: Match Score %, Gaps (`Missing` list), Resume Version. Upload the tailored PDF to `resumes_folder` (a subfolder named after the company if one exists) and use its Drive link.
+4. Fill from `/job-apply` if it ran in this session: Match Score %, Gaps (`Missing` list), Resume Version. Upload the tailored PDF to `tracker.resumes_folder` (a subfolder named after the company if one exists) and use its Drive link.
 5. Defaults: Status `applied`, Applied at today, Last contact today. Empty fields get `-`.
 6. Show the row as a short bullet list and ask for confirmation, then append it after the last row with data.
 
@@ -89,10 +86,10 @@ Existing rows use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). Whe
 
 A row is due when Status is `applied`, `screening`, or `assessment` and:
 
-- No follow-up yet and Applied at is `first_after_days` or more ago, or
-- Follow-ups sent < `max_follow_ups` and Last contact (or Applied at if empty) is `next_after_days` or more ago.
+- No follow-up yet and Applied at is `follow_up.first_after_days` or more ago, or
+- Follow-ups sent < `follow_up.max_follow_ups` and Last contact (or Applied at if empty) is `follow_up.next_after_days` or more ago.
 
-Also list rows where Applied at is `ghosted_after_days` or more ago with `max_follow_ups` sent and no reply. Suggest `ghosted`, but don't change them without a yes.
+Also list rows where Applied at is `follow_up.ghosted_after_days` or more ago with `follow_up.max_follow_ups` sent and no reply. Suggest `ghosted`, but don't change them without a yes.
 
 Skip rows whose Follow-up or Notes say not to follow up (e.g. `no follow-up`).
 

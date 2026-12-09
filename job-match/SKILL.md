@@ -13,38 +13,27 @@ description: Match one job (URL, pasted job description, or current browser tab)
 - `/job-match all` — triage the job list open in the current browser tab
 - `/job-match all [list URL]` — triage a job list page
 - `/job-match all [pasted content]` — triage pasted content with many jobs
-- Optional: `resume: backend | full_stack` (default `full_stack`)
+- Optional: `resume: [profile]` — a key in `resume.profiles` (default `resume.default_profile`)
 
 ## Routing
 
 - First word is `all` → follow the Location Rule and **All Mode** at the end of this file only. Skip Steps 1–4, Rules and Output.
 - Anything else → follow Steps 1–4, Rules and Output. All Mode does not apply.
 
-## Configuration
+## Data
 
-```yaml
-resume:
-  default: full_stack
-  profiles:
-    backend:
-      file: resumes/backend.md
-      fallback: https://drive.google.com/file/d/1PNnn3GGzrV0Xh4InJDWlNqqMvXc3GAd4/view?usp=drive_link
-    full_stack:
-      file: resumes/full_stack.md
-      fallback: https://drive.google.com/file/d/1k3hqiTck-j_WvdVHs6a5g39exq5GNvmm/view?usp=drive_link
+Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
 
-candidate:
-  location: Dhaka, Bangladesh (UTC+6)
-  employment: full-time
-  work_modes: Remote, Onsite in Bangladesh
-  no_degree_required: true
-  avoid: agencies, outsourcing, freelance, WordPress-focused
-```
+Settings used:
+
+- `resume.profiles` and `resume.default_profile` — resume files; `resume.master` if no profiles are set
+- `profile.country`, `profile.timezone` — candidate location
+- `search.employment`, `search.work_modes`, `search.remote_regions`, `search.onsite_cities`, `search.no_degree`, `search.exclude`, `search.roles`
 
 ## Location Rule (both modes)
 
 - A location shown in a job header or card (e.g. `Poland (Remote)`, `Idaho, United States`) is NOT a restriction. Job boards like LinkedIn show the company's or the search's location there.
-- Location is restricted only when the job text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, a required timezone overlap that rules out UTC+6, or a similar explicit limit that excludes Bangladesh.
+- Location is restricted only when the job text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, a required timezone overlap that rules out `profile.timezone`, or a similar explicit limit that excludes `profile.country`.
 - No explicit restriction → treat as `Unclear`, never `Not eligible` or `Skip`.
 
 ## Step 1 — Detect input
@@ -61,21 +50,21 @@ candidate:
 
 ## Step 3 — Load the resume
 
-- Read only the selected profile's `file` (relative to this skill folder). Do not read the other profile.
-- If the file is missing or empty, read the profile's `fallback` Google Drive link.
+- Read only the selected profile's file from the data directory. Do not read other profiles.
+- If no profiles are configured, read `resume.master`.
 - Never use memory or a summary in place of the resume. If neither source can be read, stop and ask for the resume.
 
 ## Step 4 — Analyze
 
 1. Extract eligibility region, employment type, work mode, degree, salary, posting date. Use `Not stated` when absent.
 2. Eligibility for the candidate's location:
-   - `Confirmed` — worldwide, Asia, APAC, or Bangladesh named
+   - `Confirmed` — a region in `search.remote_regions` named (worldwide counts), or onsite in one of `search.onsite_cities`
    - `Unclear` — remote with no region stated
-   - `Not eligible` — explicit restriction excluding Bangladesh, per the Location Rule
+   - `Not eligible` — explicit restriction excluding `profile.country`, per the Location Rule
    - Header-only locations follow the Location Rule (`Unclear`)
 3. List the posting's must-have requirements and check each against explicit resume evidence.
 4. Verdict:
-   - `Skip` — Not eligible, degree required, not full-time, agency/freelance/WordPress-focused, or fewer than half the must-haves covered
+   - `Skip` — Not eligible, degree required (when `search.no_degree` is true), employment type not `search.employment`, matches `search.exclude`, or fewer than half the must-haves covered
    - `Apply` — eligibility Confirmed or Unclear and all or all-but-one must-haves covered
    - `Apply after tailoring` — otherwise
 
@@ -126,8 +115,8 @@ Only for `/job-match all`. Triages job cards from a list; does not change single
 ### A3 — Verdict per card
 
 - Apply the Location Rule to each card. Never skip on the card's location alone.
-- `Skip` — explicit location restriction excluding Bangladesh, contract/freelance/part-time, agency/outsourcing, WordPress-focused, or title outside backend/full-stack (PHP, Laravel, Node.js, React)
-- `Apply` — everything else whose title fits backend/full-stack
+- `Skip` — explicit location restriction excluding `profile.country`, employment type other than `search.employment`, matches `search.exclude`, or title outside `search.roles` / `search.keywords`
+- `Apply` — everything else whose title fits `search.roles`
 - Apply means open it next with `/job-match [link]` for the full match.
 
 ### A4 — Output

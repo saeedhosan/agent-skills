@@ -11,33 +11,21 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 
 - `/job-search` — default roles and locations, all sources
 - `/job-search [role] [location]` — e.g. `/job-search laravel developer remote`
-- `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `bdjobs`, `hn`, `yc`
-- `/job-search companies` — only the boards in `references/target-companies.md`
+- `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `local`, `hn`, `yc`
+- `/job-search companies` — only the boards in the target companies file
 - `/job-search more` — next batch, skipping everything already shown this session
 
-## Configuration
+## Data
 
-```yaml
-roles: [Backend Engineer, Full-Stack Engineer, Software Engineer, PHP Developer, Laravel Developer, Node.js Engineer]
-keywords: [Laravel, PHP, Node.js, TypeScript, React]
-seniority: [Mid-level, Senior]
-locations:
-  remote: [Worldwide, Asia, APAC, Bangladesh]
-  onsite: [Dhaka]
-employment: full-time
-posted_within_days: 14
-max_results: 10
-exclude:
-  - agencies, staffing, outsourcing
-  - freelance, contract, part-time, internship
-  - WordPress-focused, Shopify-theme, crypto trading
-  - degree required
-  - titles: Staff, Principal, Lead, Manager, Director, Data, ML, iOS, Android, DevOps-only, QA
-resume: ../job-apply/references/master-resume.md
-tracker:
-  sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
-  tab: Sheet1
-```
+Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
+
+Settings used:
+
+- `search.*` — roles, keywords, seniority, employment, work modes, remote regions, onsite cities, local boards, posted window, max results, degree rule, exclusions
+- `profile.country`, `profile.timezone` — for the Location Rule
+- `resume.master` — for the fit check
+- `tracker.sheet_id`, `tracker.tab` — to skip jobs already tracked
+- `companies` — the target companies file
 
 Command arguments override these for one run only.
 
@@ -59,7 +47,7 @@ Fetch order for each endpoint: curl in the shell (works in local agents like Cla
 
 ### 2. Company ATS boards
 
-For each company in `references/target-companies.md`:
+For each company in the `companies` file (`target-companies.md` in the data directory). If the file is missing, skip this source.
 
 | ATS | Endpoint |
 |---|---|
@@ -69,13 +57,13 @@ For each company in `references/target-companies.md`:
 
 Rows typed `page` have no public job API: read the careers URL and follow links to individual postings. Rows typed `unconfirmed` get one web search for an official careers page; skip them if none turns up. Details are in the reference file.
 
-Keep only titles matching `roles`. Postings returned by the ATS APIs are the employer's own and count as verified open.
+Keep only titles matching `search.roles`. Postings returned by the ATS APIs are the employer's own and count as verified open.
 
 ### 3. Browser sources (use the user's signed-in browser)
 
-- **LinkedIn Jobs:** `https://www.linkedin.com/jobs/search/?keywords=[role]&f_WT=2&f_TPR=r604800&f_JT=F` (remote, past week, full-time). Read the result list, then open only promising postings. For onsite, use `location=Dhaka` and drop `f_WT`.
+- **LinkedIn Jobs:** `https://www.linkedin.com/jobs/search/?keywords=[role]&f_WT=2&f_TPR=r604800&f_JT=F` (remote, past week, full-time). Read the result list, then open only promising postings. For onsite, use `location=[city]` for each of `search.onsite_cities` and drop `f_WT`.
 - **Wellfound:** search the role with remote filter; skip if not signed in.
-- **bdjobs:** search the role for Dhaka (onsite only).
+- **Local boards:** for each board in `search.local_boards` (e.g. bdjobs), search the role in each of `search.onsite_cities`.
 
 Read pages at a human pace. Don't open more than ~20 postings per source per run.
 
@@ -90,15 +78,15 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 2. **Clean links:** strip tracking parameters. LinkedIn → `https://www.linkedin.com/jobs/view/[id]/`.
 3. **Dedupe:** merge the same job across sources (same company + similar title). Keep the employer or ATS link when one exists, otherwise the board link.
 4. **Skip known jobs:** read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
-5. **Filter:** apply `employment`, `posted_within_days`, `seniority`, and `exclude`. A missing posted date is allowed but listed last.
+5. **Filter:** apply `search.employment`, `search.posted_within_days`, `search.seniority`, `search.exclude`, and `search.no_degree`. A missing posted date is allowed but listed last.
 6. **Eligibility (Location Rule):**
-   - `Confirmed`: worldwide, Asia, APAC, or Bangladesh named, or Dhaka onsite.
+   - `Confirmed`: a region in `search.remote_regions` named (worldwide counts), or onsite in one of `search.onsite_cities`.
    - `Unclear`: remote with no region stated. Keep it.
-   - `Not eligible`: the text explicitly limits applicants to regions that exclude Bangladesh (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out UTC+6). Drop it.
+   - `Not eligible`: the text explicitly limits applicants to regions that exclude `profile.country` (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out `profile.timezone`). Drop it.
    - A location shown only in a job card header (e.g. `Poland (Remote)`) is not a restriction.
-7. **Fit:** read the resume file. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered.
+7. **Fit:** read `resume.master`. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered.
 8. **Verify open:** before showing a job, open its link (or the ATS/single-job endpoint) and confirm it still accepts applications. Drop closed or unreachable postings.
-9. **Rank:** `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `max_results`.
+9. **Rank:** `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `search.max_results`.
 
 ## Output
 

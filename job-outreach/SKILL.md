@@ -14,11 +14,16 @@ Get a human to look at the application. Find one or two right people, write shor
 - Optional: `cover` — also write a cover letter
 - Optional: `referral [name]` — draft a referral ask to someone the user knows
 
+## Data
+
+Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
+
 ## Sources
 
-- Facts about the user: `../job-apply/references/master-resume.md`, then `../job-apply/references/resume-bullets.md` (skip its "Verify before use" items unless confirmed). If neither file can be read, ask for the resume.
+- Facts about the user: `resume.master`, then `resume.reserve` (skip its "Verify before use" items unless confirmed).
+- Sign-off details: `profile.name`, `profile.linkedin`, `profile.github`.
 - If `/job-apply` ran for this job in the session, reuse its keyword map and the bullets it chose.
-- Tracker: the Google Sheet configured in the `job-tracker` skill (sheet `1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw`, tab `Sheet1`).
+- Tracker: `tracker.sheet_id` and `tracker.tab`.
 
 ## Step 1 — Get the job
 
@@ -46,7 +51,7 @@ Never use personal phone numbers or home addresses, even if found.
 
 ## Step 3 — Pick the hook
 
-- Choose one result from the master resume that best matches the job's top must-have or the team's product. Prefer numbers: ~850ms → ~150ms queries, 30%+ order growth, up to 10 concurrent AI calls, tenant isolation in a multi-tenant SaaS.
+- Choose one result from the master resume that best matches the job's top must-have or the team's product. Prefer results with numbers (latency, revenue, orders, throughput, users).
 - Add one specific link to the company only if it is real and checkable (their product, a recent post, an engineering blog article). No generic praise.
 
 ## Step 4 — Draft messages
@@ -54,11 +59,11 @@ Never use personal phone numbers or home addresses, even if found.
 ### LinkedIn connection note (always)
 
 - 100–150 characters (LinkedIn's limit is 300). One result, then the role.
-- Example shape: "Hi Sara, I cut query time 850ms→150ms on a multi-tenant SaaS. Applied for your Backend Engineer role, would value connecting."
+- Example shape: "Hi Sara, I cut API latency 900ms→200ms on a multi-tenant SaaS. Applied for your Backend Engineer role, would value connecting."
 
 ### LinkedIn message or email (when the channel allows it)
 
-- Email subject: role and one hook, under 8 words ("Backend Engineer: Laravel, multi-tenant SaaS").
+- Email subject: role and one hook, under 8 words ("Backend Engineer: [core skill], [domain]").
 - Body: 3–5 short sentences.
   1. Applied for [role] (or interested in it), one line.
   2. One or two results that match their top must-haves.
@@ -87,7 +92,7 @@ Never use personal phone numbers or home addresses, even if found.
 After the user sends a message (they confirm), ask: "Log this in the tracker?" If yes, update the job's row:
 
 - HR Email: the contact's email, or name + LinkedIn URL.
-- Last contact: today, in `Mon D, YYYY` format.
+- Last contact: today, in `tracker.date_format`.
 - Notes / Next Steps: append `Outreach: [name, title] via [channel], [date]`.
 - If the job isn't in the tracker, run `/job-tracker add` first.
 

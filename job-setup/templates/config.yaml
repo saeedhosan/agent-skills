@@ -1,0 +1,54 @@
+# Job skills configuration. Created by /job-setup.
+# Lives in the data directory: $JOB_SKILLS_DIR, or ~/.job-skills/ by default.
+version: 1
+
+profile:
+  name: ""                     # Full name as it appears on the resume
+  email: ""
+  phone: ""                    # Optional; shown on the resume only
+  city: ""                     # e.g. Dhaka
+  country: ""                  # e.g. Bangladesh
+  timezone: ""                 # e.g. UTC+6
+  linkedin: ""                 # e.g. linkedin.com/in/your-handle
+  github: ""                   # e.g. github.com/your-handle
+  portfolio: ""                # Optional
+
+search:
+  roles: []                    # e.g. [Backend Engineer, Full-Stack Engineer]
+  keywords: []                 # e.g. [Laravel, PHP, Node.js]
+  seniority: [Mid-level, Senior]
+  employment: full-time
+  work_modes: [Remote]         # Remote, Onsite, Hybrid
+  remote_regions: [Worldwide]  # Regions you are eligible for, e.g. [Worldwide, Asia, APAC, Bangladesh]
+  onsite_cities: []            # e.g. [Dhaka]
+  local_boards: []             # Country job boards to search in the browser, e.g. [bdjobs]
+  posted_within_days: 14
+  max_results: 10
+  no_degree: true              # true = skip roles that require a degree
+  exclude:
+    - agencies, staffing, outsourcing
+    - freelance, contract, part-time, internship
+    - titles: Staff, Principal, Lead, Manager, Director
+
+resume:
+  master: master-resume.md
+  reserve: resume-bullets.md
+  default_profile: ""          # Key in profiles, used by /job-match
+  profiles: {}                 # e.g. { backend: resumes/backend.md }
+  file_name: "{Name}_Resume_{Company}"
+  max_pages: 1
+
+tracker:
+  provider: google_sheets
+  sheet_id: ""
+  tab: Sheet1
+  resumes_folder: ""           # Google Drive folder ID for tailored resume PDFs
+  date_format: "Mon D, YYYY"
+
+follow_up:
+  first_after_days: 7
+  next_after_days: 7
+  max_follow_ups: 2
+  ghosted_after_days: 30
+
+companies: target-companies.md

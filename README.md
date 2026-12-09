@@ -20,7 +20,17 @@ npx skills add saeedhosan/agent-skills -s job-apply
 npx skills add saeedhosan/agent-skills -s job-tracker
 npx skills add saeedhosan/agent-skills -s job-outreach
 npx skills add saeedhosan/agent-skills -s job-search
+npx skills add saeedhosan/agent-skills -s job-setup
 ```
+
+## Job skills setup
+
+The job skills (`job-*`) read your personal data from a data directory, never from the skill files, so updates don't overwrite it:
+
+- `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`
+- `config.yaml`, `master-resume.md`, `resume-bullets.md`, `target-companies.md`, `resumes/`
+
+Run `/job-setup` once to create it. Templates are in `job-setup/templates/`.
 
 ## Usage
 
@@ -38,6 +48,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-apply` | Job Apply            | Tailor a 1-page, ATS-optimized resume to a job posting        |
 | `/job-tracker` | Job Tracker        | Log applications, update status, draft follow-ups, sync Gmail |
 | `/job-outreach` | Job Outreach     | Find the hiring contact and draft short, impact-first outreach |
+| `/job-setup` | Job Setup          | Set up, install, update, and check the job skills             |
 | `/job-search` | Job Search         | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
 
 ### Examples
@@ -49,6 +60,8 @@ Skills are invoked in chat with `/` followed by the skill name:
 /concise
 /saas-idea I want to build a developer tool
 /job-interview Stripe https://stripe.com/jobs/listing/... system design
+/job-setup
+/job-setup status
 /job-search
 /job-search laravel developer remote
 /job-match https://jobs.example.com/backend-engineer
