@@ -1,0 +1,87 @@
+---
+name: job-match
+description: Match one job (URL, pasted job description, or current browser tab) against the user's resume and give a complete minimal verdict with eligibility, basics, matches and gaps in one response.
+---
+
+# Job Match
+
+## Usage
+
+- `/job-match [job URL]` — fetch and match that posting
+- `/job-match [pasted job description]` — match the pasted text
+- `/job-match` or `/job-match tab` — match the job open in the current browser tab
+- Optional: `resume: backend | full_stack` (default `backend`)
+
+## Configuration
+
+```yaml
+resume:
+  default: backend
+  profiles:
+    backend: https://drive.google.com/file/d/1PNnn3GGzrV0Xh4InJDWlNqqMvXc3GAd4/view?usp=drive_link
+    full_stack: https://drive.google.com/file/d/1k3hqiTck-j_WvdVHs6a5g39exq5GNvmm/view?usp=drive_link
+
+candidate:
+  location: Dhaka, Bangladesh (UTC+6)
+  employment: full-time
+  work_modes: Remote, Onsite in Bangladesh
+  no_degree_required: true
+  avoid: agencies, outsourcing, freelance, WordPress-focused
+```
+
+## Step 1 — Detect input
+
+1. Input starts with `http` → URL.
+2. Input is longer text → pasted job description.
+3. No input or `tab` → current browser tab.
+
+## Step 2 — Get the full job text
+
+- URL: use WebFetch. If blocked or empty (LinkedIn, JS-heavy ATS), open it in the preferred browser and read the page text.
+- Tab: use the preferred browser (built-in browser first, then Claude in Chrome). Read the active tab's page text. If the tab is a job list rather than one posting, ask which job.
+- Pasted text: use as-is.
+
+## Step 3 — Load the resume
+
+- Read the full selected profile from Google Drive. Never use memory or a summary in place of the resume.
+- If it cannot be read, stop and ask for the resume.
+
+## Step 4 — Analyze
+
+1. Extract eligibility region, employment type, work mode, degree, salary, posting date. Use `Not stated` when absent.
+2. Eligibility for the candidate's location:
+   - `Confirmed` — worldwide, Asia, APAC, or Bangladesh named
+   - `Unclear` — remote with no region stated
+   - `Not eligible` — US-only, EU-only, countries excluding Bangladesh, or timezone overlap that rules out UTC+6
+3. List the posting's must-have requirements and check each against explicit resume evidence.
+4. Verdict:
+   - `Skip` — Not eligible, degree required, not full-time, agency/freelance/WordPress-focused, or fewer than half the must-haves covered
+   - `Apply` — eligibility Confirmed or Unclear and all or all-but-one must-haves covered
+   - `Apply after tailoring` — otherwise
+
+## Rules
+
+- Answer everything in the first response. Never defer details to a follow-up.
+- Every job fact must come from the job text. Never invent salary, dates, eligibility, or company facts.
+- Fit must rest on explicit resume evidence. Never inflate experience.
+- No hiring probabilities or match percentages.
+- Keep each line short: a few words, no sentences of commentary.
+
+## Output
+
+Use exactly this format. Nothing before or after it. Omit `Gaps` only when every must-have is covered.
+
+```md
+## [Company] — [Job title]
+
+Verdict: [Apply / Apply after tailoring / Skip] — [X of Y must-haves]
+- Eligibility: [Confirmed / Unclear / Not eligible] — [region as stated]
+  - Employment: [ ]
+  - Work mode: [ ]
+  - Degree: [ ]
+  - Salary: [ ]
+  - Posted: [YYYY-MM-DD / Not stated]
+- Matches: [covered must-haves, comma-separated]
+- Gaps: [missing or partial must-haves, comma-separated]
+- Link: [job URL, or "Pasted" / current tab URL]
+```

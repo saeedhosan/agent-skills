@@ -15,6 +15,7 @@ npx skills add saeedhosan/agent-skills -s owasp
 npx skills add saeedhosan/agent-skills -s concise
 npx skills add saeedhosan/agent-skills -s saas-idea
 npx skills add saeedhosan/agent-skills -s job-interview
+npx skills add saeedhosan/agent-skills -s job-match
 ```
 
 ## Usage
@@ -28,6 +29,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/concise`    | Concise Mode         | Switch the assistant to high-signal, low-fluff communication  |
 | `/saas-idea`  | SaaS Idea Finder     | Guided interview to discover, validate, and shape a SaaS idea |
 | `/job-interview` | Job Interview     | Realistic, company-aware mock interview with a scored report  |
+| `/job-match`  | Job Match            | Match a job URL, pasted description, or browser tab to your resume |
 
 ### Examples
 
@@ -38,5 +40,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 /concise
 /saas-idea I want to build a developer tool
 /job-interview Stripe https://stripe.com/jobs/listing/... system design
+/job-match https://jobs.example.com/backend-engineer
+/job-match tab
 
 ```
