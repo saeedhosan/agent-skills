@@ -25,10 +25,13 @@ npx skills add saeedhosan/agent-skills -s job-setup
 
 ## Job skills setup
 
-The job skills (`job-*`) read your personal data from a data directory, never from the skill files, so updates don't overwrite it:
+The job skills (`job-*`) read your personal data from outside the skill files, so updates don't overwrite it. They use the first location that has `config.yaml`:
 
-- `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`
-- `config.yaml`, `master-resume.md`, `resume-bullets.md`, `target-companies.md`, `resumes/`
+1. `$JOB_SKILLS_DIR`
+2. `~/.job-skills/`
+3. Google Drive folder `job-skills` (for web agents without a file system)
+
+Files: `config.yaml`, `master-resume.md`, `resume-bullets.md`, `target-companies.md`, `resumes/`. Use `/job-setup sync` to keep a local folder and the Drive folder the same.
 
 Run `/job-setup` once to create it. Templates are in `job-setup/templates/`.
 

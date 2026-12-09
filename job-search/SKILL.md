@@ -17,7 +17,13 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 
 ## Data
 
-Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
+Find the job skills data and use the first location that has `config.yaml`:
+
+1. `$JOB_SKILLS_DIR` (environment variable)
+2. `~/.job-skills/`
+3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+
+File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
 
 Settings used:
 
@@ -47,7 +53,7 @@ Fetch order for each endpoint: curl in the shell (works in local agents like Cla
 
 ### 2. Company ATS boards
 
-For each company in the `companies` file (`target-companies.md` in the data directory). If the file is missing, skip this source.
+For each company in the `companies` file (`target-companies.md` in the data location). If the file is missing, skip this source.
 
 | ATS | Endpoint |
 |---|---|

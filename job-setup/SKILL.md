@@ -14,13 +14,17 @@ Configure the job skills once, keep personal data out of the skill files, and ke
 - `/job-setup update` — update the skills and ask only about new settings
 - `/job-setup status` — check what is configured, missing, or broken
 - `/job-setup edit [profile | search | resume | tracker | companies]` — change one section
+- `/job-setup sync [to-drive | from-drive]` — copy the data between the local folder and Google Drive
 
-## Data directory
+## Data location
 
-All job skills read personal data from one folder:
+All job skills read personal data from the first of these that has `config.yaml`:
 
-1. `$JOB_SKILLS_DIR` if the environment variable is set.
-2. Otherwise `~/.job-skills/`.
+1. `$JOB_SKILLS_DIR` (environment variable), e.g. `export JOB_SKILLS_DIR=/path/to/job-skills`
+2. `~/.job-skills/`
+3. Google Drive folder titled `job-skills` (through the Google Drive connector)
+
+Local agents (Claude Code, Codex, opencode) use 1 or 2. Web agents without a file system (claude.ai, ChatGPT) use 3. Keeping both a local folder and the Drive folder lets the skills work everywhere; use `sync` to keep them the same.
 
 Contents:
 
@@ -32,7 +36,7 @@ target-companies.md    # company job boards to check directly
 resumes/               # optional resume profiles used by /job-match
 ```
 
-Templates for each file are in `templates/` next to this file. Never write personal data into the skill folders: updates overwrite them.
+Templates for each file are in `templates/` next to this file. On Drive, upload files as plain text (no conversion to Google Docs) so they keep their names and format. Never write personal data into the skill folders: updates overwrite them.
 
 ## Skills
 
@@ -43,7 +47,15 @@ skills: [job-setup, job-search, job-match, job-apply, job-tracker, job-outreach,
 
 ## /job-setup (first run)
 
-Check the data directory first. If `config.yaml` exists, show a short summary and ask which sections to change (same as `edit`). Otherwise create the directory and go through the sections below in order.
+Find the data location first (order above). If `config.yaml` exists, show where it is, a short summary, and ask which sections to change (same as `edit`).
+
+Otherwise choose where to create it:
+
+- Shell or file access available: ask for a path (default `~/.job-skills/`). If it isn't `~/.job-skills/`, tell the user to set `JOB_SKILLS_DIR` to it. Offer to also create the Drive copy for web use.
+- No file system but Google Drive connected: create the Drive folder `job-skills`.
+- Neither: build the files in the conversation and give them to the user to save, then explain how to connect Drive.
+
+Then go through the sections below in order.
 
 Ask in small batches (3–4 questions at a time). Use a multiple-choice question tool when available. Show sensible defaults so the user can accept them. Never ask for something the user already gave in this conversation.
 
@@ -95,28 +107,42 @@ For a missing connection, say which skills it affects. Don't block setup on it.
 
 ### 7. Write and confirm
 
-Write `config.yaml` and the other files to the data directory. Show the file list and a 5-line summary. Suggest a first command: `/job-search`.
+Write `config.yaml` and the other files to the chosen location(s). Show the file list and a 5-line summary. Suggest a first command: `/job-search`.
 
 ## install
 
 1. Check that Node.js and `npx` are available. If not, tell the user to install Node.js first.
 2. For each skill in the list, run: `npx skills add saeedhosan/agent-skills -s [skill]`.
-3. Report which installed and which failed. Then run `/job-setup` if no data directory exists.
+3. Report which installed and which failed. Then run `/job-setup` if no data location exists.
 
-If there is no shell, show the commands for the user to run.
+Web agents can't run `npx`. If there is no shell:
+
+- Claude (claude.ai): tell the user to download each skill folder from `https://github.com/saeedhosan/agent-skills` as a `.zip` and upload it in Settings → Capabilities → Skills (or wherever their plan lists skills).
+- Other web agents: show the skill files to paste or upload, following that product's skill or instructions feature.
+- Local machine available later: show the `npx` commands for the user to run there.
 
 ## update
 
 1. Record the current `job-setup` version of `templates/config.yaml` keys.
-2. Update the skills: if `npx skills --help` lists an update command, use it; otherwise re-run the `install` commands.
+2. Update the skills: if `npx skills --help` lists an update command, use it; otherwise re-run the `install` commands. In a web agent, follow the `install` web steps with the new files.
 3. Compare the new `templates/config.yaml` with the user's `config.yaml`. For each new key, ask the user (show the default). Never change existing values.
 4. Report updated skills and any new settings.
+
+## sync
+
+Copy data between the local folder (1 or 2) and the Drive folder (3). Needs both file access and the Drive connector.
+
+- `to-drive`: for each file, create or update the file with the same name in Drive `job-skills` (and `resumes/`).
+- `from-drive`: download each Drive file and write it to the local folder.
+- No direction given: compare modified times per file and propose the newer copy for each. Show the plan and get a yes.
+
+Never delete files on either side. Report which files were copied.
 
 ## status
 
 Check and report each line as OK, Missing, or Broken (with the reason):
 
-- Data directory found (path)
+- Data location found: which one (env var path, `~/.job-skills/`, or Drive), and whether a second copy exists and differs
 - `config.yaml`: required fields filled (profile name and email, search roles, tracker sheet)
 - `master-resume.md`: exists and has Experience and Skills sections
 - `resume-bullets.md`, `target-companies.md`, resume profiles: exist (optional)
@@ -134,7 +160,7 @@ Run only the matching first-run section, show old → new for each changed value
 
 ## Rules
 
-- Personal data goes only in the data directory, never in skill folders or the skills repo.
+- Personal data goes only in the data location (local folder or Drive), never in skill folders or the skills repo.
 - Never invent resume facts, metrics, or company slugs.
 - Show changes before writing files or sheets; one confirmation can cover a batch the user has seen.
 - Never delete the user's files, sheet rows, or columns.

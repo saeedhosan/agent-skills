@@ -22,7 +22,13 @@ description: Match one job (URL, pasted job description, or current browser tab)
 
 ## Data
 
-Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
+Find the job skills data and use the first location that has `config.yaml`:
+
+1. `$JOB_SKILLS_DIR` (environment variable)
+2. `~/.job-skills/`
+3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+
+File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
 
 Settings used:
 
@@ -50,7 +56,7 @@ Settings used:
 
 ## Step 3 — Load the resume
 
-- Read only the selected profile's file from the data directory. Do not read other profiles.
+- Read only the selected profile's file from the data location. Do not read other profiles.
 - If no profiles are configured, read `resume.master`.
 - Never use memory or a summary in place of the resume. If neither source can be read, stop and ask for the resume.
 

@@ -15,13 +15,19 @@ Turn the master resume into a `resume.max_pages`-page resume (default 1) tailore
 
 ## Data
 
-Read settings from the job skills data directory: `$JOB_SKILLS_DIR` if set, otherwise `~/.job-skills/`. Load `config.yaml` there; file paths in it are relative to that directory. If the directory or `config.yaml` is missing, stop and tell the user to run `/job-setup`.
+Find the job skills data and use the first location that has `config.yaml`:
+
+1. `$JOB_SKILLS_DIR` (environment variable)
+2. `~/.job-skills/`
+3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+
+File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
 
 Settings used: `profile` (header and contact), `resume.master`, `resume.reserve`, `resume.file_name`, `resume.max_pages`.
 
 ## Source of truth
 
-- Read `resume.master` (`master-resume.md` in the data directory). It is the primary source for facts about the candidate.
+- Read `resume.master` (`master-resume.md` in the data location). It is the primary source for facts about the candidate.
 - `resume.reserve` (`resume-bullets.md`) holds reserve bullets. Use one only when the master has no bullet, or only a weak one, for a `must` keyword or key responsibility. Follow that file's "When to use" rules. Its "Verify before use" items need the user's confirmation first.
 - Skills in the master's "Skills inventory" are confirmed and can be used freely wherever the job asks for them.
 - A skill, tool, or claim that is in neither file can be used only after the user confirms it in this session (see Step 3).
