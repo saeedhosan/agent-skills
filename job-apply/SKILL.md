@@ -136,6 +136,8 @@ Deliver the PDF and DOCX, then only this:
 - Ask: [any metric or fact needed to strengthen a bullet, or omit this line]
 ```
 
+Then ask: "Log this in the job tracker?" If yes, run `/job-tracker add` with this job, passing the ATS match as Match Score %, the Missing list as Gaps, and the PDF for Resume Version.
+
 ## Rules
 
 - Never fabricate experience, metrics, or keywords.
