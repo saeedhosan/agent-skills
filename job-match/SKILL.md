@@ -18,8 +18,12 @@ description: Match one job (URL, pasted job description, or current browser tab)
 resume:
   default: backend
   profiles:
-    backend: https://drive.google.com/file/d/1PNnn3GGzrV0Xh4InJDWlNqqMvXc3GAd4/view?usp=drive_link
-    full_stack: https://drive.google.com/file/d/1k3hqiTck-j_WvdVHs6a5g39exq5GNvmm/view?usp=drive_link
+    backend:
+      file: resumes/backend.md
+      fallback: https://drive.google.com/file/d/1PNnn3GGzrV0Xh4InJDWlNqqMvXc3GAd4/view?usp=drive_link
+    full_stack:
+      file: resumes/full_stack.md
+      fallback: https://drive.google.com/file/d/1k3hqiTck-j_WvdVHs6a5g39exq5GNvmm/view?usp=drive_link
 
 candidate:
   location: Dhaka, Bangladesh (UTC+6)
@@ -43,8 +47,9 @@ candidate:
 
 ## Step 3 — Load the resume
 
-- Read the full selected profile from Google Drive. Never use memory or a summary in place of the resume.
-- If it cannot be read, stop and ask for the resume.
+- Read only the selected profile's `file` (relative to this skill folder). Do not read the other profile.
+- If the file is missing or empty, read the profile's `fallback` Google Drive link.
+- Never use memory or a summary in place of the resume. If neither source can be read, stop and ask for the resume.
 
 ## Step 4 — Analyze
 
