@@ -1,6 +1,6 @@
 ---
 name: job-setup
-description: Set up, install, update, and check the job skills (job-search, job-match, job-apply, job-tracker, job-outreach, job-interview). Asks the user for their profile, resume, search preferences, and tracker, then writes the shared data directory. Use when the user runs /job-setup or asks to set up, configure, install, or update the job skills.
+description: Set up, install, update, and check the job skills (job-search, job-match, job-apply, job-tracker, job-outreach, job-interview). Asks the user for their profile, resume, search preferences, and tracker, then writes the shared data (local folder or Google Drive). Use when the user runs /job-setup or asks to set up, configure, install, or update the job skills.
 ---
 
 # Job Setup
@@ -117,7 +117,7 @@ Write `config.yaml` and the other files to the chosen location(s). Show the file
 
 Web agents can't run `npx`. If there is no shell:
 
-- Claude (claude.ai): tell the user to download each skill folder from `https://github.com/saeedhosan/agent-skills` as a `.zip` and upload it in Settings → Capabilities → Skills (or wherever their plan lists skills).
+- Claude (claude.ai): tell the user to download each skill folder from `https://github.com/saeedhosan/agent-skills` as a `.zip` and upload it as a skill in Claude's settings.
 - Other web agents: show the skill files to paste or upload, following that product's skill or instructions feature.
 - Local machine available later: show the `npx` commands for the user to run there.
 
