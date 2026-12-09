@@ -17,6 +17,7 @@ npx skills add saeedhosan/agent-skills -s saas-idea
 npx skills add saeedhosan/agent-skills -s job-interview
 npx skills add saeedhosan/agent-skills -s job-match
 npx skills add saeedhosan/agent-skills -s job-apply
+npx skills add saeedhosan/agent-skills -s job-tracker
 ```
 
 ## Usage
@@ -33,6 +34,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-match`  | Job Match            | Match a job URL, pasted description, or browser tab to your resume |
 | `/job-match all` | Job Match (list)  | Triage a job list (tab, list URL, or pasted) into apply/skip  |
 | `/job-apply` | Job Apply            | Tailor a 1-page, ATS-optimized resume to a job posting        |
+| `/job-tracker` | Job Tracker        | Log applications, update status, draft follow-ups, sync Gmail |
 
 ### Examples
 
@@ -47,5 +49,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 /job-match tab
 /job-match all
 /job-apply https://jobs.example.com/backend-engineer
+/job-tracker add https://jobs.example.com/backend-engineer
+/job-tracker follow-ups
 
 ```
