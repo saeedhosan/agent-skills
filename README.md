@@ -25,7 +25,7 @@ npx skills add saeedhosan/agent-skills -s job-setup
 
 ## Job skills setup
 
-Run `/job-setup install` (or `/job-setup setup` if already installed). Each job skill stores your data in its own `user/` folder, created from its `templates/` folder. `user/` folders are git-ignored and kept on `/job-setup update`.
+Install the job skills as usual (commands above), then run `/job-setup setup`. Each job skill stores your data in its own `user/` folder, created from its `templates/` folder. `user/` folders are git-ignored.
 
 - `job-setup/user/profile.yaml` — name, contact, location, roles, filters (shared)
 - `job-apply/user/` — master resume, reserve bullets, file settings
@@ -50,7 +50,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-apply` | Job Apply            | Tailor a 1-page, ATS-optimized resume to a job posting        |
 | `/job-tracker` | Job Tracker        | Log applications, update status, draft follow-ups, sync Gmail |
 | `/job-outreach` | Job Outreach     | Find the hiring contact and draft short, impact-first outreach |
-| `/job-setup` | Job Setup          | Set up, install, update, and check the job skills             |
+| `/job-setup` | Job Setup          | Set up, check, and update the job skills                      |
 | `/job-search` | Job Search         | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
 
 ### Examples
@@ -62,7 +62,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 /concise
 /saas-idea I want to build a developer tool
 /job-interview Stripe https://stripe.com/jobs/listing/... system design
-/job-setup install
+/job-setup setup
 /job-setup setup job-apply
 /job-setup update
 /job-search
