@@ -67,7 +67,9 @@ For each company in `references/target-companies.md`:
 | Lever | `https://api.lever.co/v0/postings/[slug]?mode=json` |
 | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/[slug]/jobs?content=true` |
 
-Keep only titles matching `roles`. These are the employer's own postings, so they count as verified open.
+Rows typed `page` have no public job API: read the careers URL and follow links to individual postings. Rows typed `unconfirmed` get one web search for an official careers page; skip them if none turns up. Details are in the reference file.
+
+Keep only titles matching `roles`. Postings returned by the ATS APIs are the employer's own and count as verified open.
 
 ### 3. Browser sources (use the user's signed-in browser)
 
