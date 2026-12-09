@@ -118,8 +118,10 @@ Only for `/job-match all`. Triages job cards from a list; does not change single
 
 ### A3 — Verdict per card
 
-- `Skip` — location limited to regions excluding Bangladesh (e.g. US-only, a US state, EU-only), contract/freelance/part-time, agency/outsourcing, WordPress-focused, or title outside backend/full-stack (PHP, Laravel, Node.js, React)
-- `Apply` — location worldwide, APAC, Asia, Bangladesh, or remote with no region, and title fits backend/full-stack
+- A card's location (e.g. `Poland (Remote)`, `Idaho, United States`) is NOT a restriction. Job boards like LinkedIn show the company's or the search's location there. Never skip because of it.
+- Location counts as restricted only when the card text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, or a similar explicit limit that excludes Bangladesh.
+- `Skip` — explicit location restriction excluding Bangladesh, contract/freelance/part-time, agency/outsourcing, WordPress-focused, or title outside backend/full-stack (PHP, Laravel, Node.js, React)
+- `Apply` — everything else whose title fits backend/full-stack
 - Apply means open it next with `/job-match [link]` for the full match.
 
 ### A4 — Output
