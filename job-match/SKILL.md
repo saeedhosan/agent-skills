@@ -10,13 +10,13 @@ description: Match one job (URL, pasted job description, or current browser tab)
 - `/job-match [job URL]` — fetch and match that posting
 - `/job-match [pasted job description]` — match the pasted text
 - `/job-match` or `/job-match tab` — match the job open in the current browser tab
-- Optional: `resume: backend | full_stack` (default `backend`)
+- Optional: `resume: backend | full_stack` (default `full_stack`)
 
 ## Configuration
 
 ```yaml
 resume:
-  default: backend
+  default: full_stack
   profiles:
     backend:
       file: resumes/backend.md
