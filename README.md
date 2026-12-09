@@ -14,6 +14,7 @@ npx skills add saeedhosan/agent-skills
 npx skills add saeedhosan/agent-skills -s owasp
 npx skills add saeedhosan/agent-skills -s concise
 npx skills add saeedhosan/agent-skills -s saas-idea
+npx skills add saeedhosan/agent-skills -s food-plan
 ```
 
 ## Usage
@@ -26,6 +27,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/owasp deep` | OWASP Deep Audit     | Same as above with attacker mindset, deeper DB/infra scrutiny |
 | `/concise`    | Concise Mode         | Switch the assistant to high-signal, low-fluff communication  |
 | `/saas-idea`  | SaaS Idea Finder     | Guided interview to discover, validate, and shape a SaaS idea |
+| `/food-plan`  | Food Plan            | Simple, affordable daily snack suggestions from a fixed profile |
 
 ### Examples
 
@@ -35,5 +37,6 @@ Skills are invoked in chat with `/` followed by the skill name:
 /owasp deep
 /concise
 /saas-idea I want to build a developer tool
+/food-plan
 
 ```
