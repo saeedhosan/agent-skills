@@ -1,0 +1,3 @@
+# job-apply settings. Copy to job-apply/user/config.yaml.
+file_name: "{Name}_Resume_{Company}"   # {Name} = profile name with underscores
+max_pages: 1

@@ -1,0 +1,10 @@
+# job-tracker settings. Copy to job-tracker/user/config.yaml.
+sheet_id: ""          # Google Sheet ID from its URL
+tab: Sheet1
+resumes_folder: ""    # Google Drive folder ID for tailored resume PDFs (optional)
+date_format: "Mon D, YYYY"
+follow_up:
+  first_after_days: 7
+  next_after_days: 7
+  max_follow_ups: 2
+  ghosted_after_days: 30

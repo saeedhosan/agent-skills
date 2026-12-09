@@ -1,6 +1,8 @@
 ---
 name: job-outreach
 description: Find the right person for a job (hiring manager, recruiter, or team engineer) and draft short, impact-first outreach (LinkedIn note, email, optional cover letter) from the user's resume. Use when the user runs /job-outreach or asks to reach out, contact a recruiter, or write a cover letter for a specific job.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Outreach
@@ -16,20 +18,21 @@ Get a human to look at the application. Find one or two right people, write shor
 
 ## Data
 
-Find the job skills data and use the first location that has `config.yaml`:
+Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup`.
 
-1. `$JOB_SKILLS_DIR` (environment variable)
-2. `~/.job-skills/`
-3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+- `../job-setup/user/profile.yaml` — `name`, `linkedin`, `github` for the sign-off
+- `../job-apply/user/master-resume.md` and `../job-apply/user/resume-bullets.md` — facts about the user
+- `../job-tracker/user/config.yaml` — `sheet_id`, `tab`, `date_format` (optional; without it, show the tracker update for the user to paste)
 
-File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
+## Setup
+
+No files of its own. Needs job-setup and job-apply set up.
 
 ## Sources
 
-- Facts about the user: `resume.master`, then `resume.reserve` (skip its "Verify before use" items unless confirmed).
-- Sign-off details: `profile.name`, `profile.linkedin`, `profile.github`.
+- Facts about the user: the master resume, then the reserve bullets (skip its "Verify before use" items unless confirmed).
 - If `/job-apply` ran for this job in the session, reuse its keyword map and the bullets it chose.
-- Tracker: `tracker.sheet_id` and `tracker.tab`.
+- Tracker: the job-tracker sheet.
 
 ## Step 1 — Get the job
 
@@ -98,7 +101,7 @@ Never use personal phone numbers or home addresses, even if found.
 After the user sends a message (they confirm), ask: "Log this in the tracker?" If yes, update the job's row:
 
 - HR Email: the contact's email, or name + LinkedIn URL.
-- Last contact: today, in `tracker.date_format`.
+- Last contact: today, in `date_format`.
 - Notes / Next Steps: append `Outreach: [name, title] via [channel], [date]`.
 - If the job isn't in the tracker, run `/job-tracker add` first.
 

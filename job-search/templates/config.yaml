@@ -1,0 +1,7 @@
+# job-search settings. Copy to job-search/user/config.yaml.
+keywords: []          # Core stack, e.g. [Laravel, PHP, Node.js]
+seniority: [Mid-level, Senior]
+local_boards: []      # Country job boards to search in the browser, e.g. [bdjobs]
+posted_within_days: 14
+max_results: 10
+exclude_titles: [Staff, Principal, Lead, Manager, Director]

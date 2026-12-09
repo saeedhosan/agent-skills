@@ -1,6 +1,8 @@
 ---
 name: job-tracker
 description: Track job applications in the user's Google Sheets job tracker. Add jobs, update status, list and draft follow-ups, sync replies from Gmail, and show stats. Use when the user runs /job-tracker or asks to log, update, or review job applications.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Tracker
@@ -18,22 +20,21 @@ Keep the user's Google Sheet job tracker accurate with as little typing as possi
 
 ## Data
 
-Find the job skills data and use the first location that has `config.yaml`:
+Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup job-tracker`.
 
-1. `$JOB_SKILLS_DIR` (environment variable)
-2. `~/.job-skills/`
-3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+- `user/config.yaml` — `sheet_id`, `tab`, `resumes_folder`, `date_format`, `follow_up` (`first_after_days`, `next_after_days` from Last contact, `max_follow_ups`, `ghosted_after_days` from Applied at)
 
-File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
+## Setup
 
-Settings used:
+File: `user/config.yaml` (template in `templates/`).
 
-- `tracker.sheet_id`, `tracker.tab` — the Google Sheet (header row is row 1)
-- `tracker.resumes_folder` — Drive folder for tailored resume PDFs
-- `tracker.date_format` — e.g. `Mon D, YYYY` → Dec 9, 2026
-- `follow_up.first_after_days`, `next_after_days` (from Last contact), `max_follow_ups`, `ghosted_after_days` (from Applied at, with no reply)
+1. Ask for an existing Google Sheet link, or offer to create one named "Job Tracker".
+   - Existing: read row 1; list any headers from "Columns" below that are missing and offer to add them. Never rename or delete the user's columns without asking.
+   - New: create it with the "Columns" headers, freeze row 1, and add a Status dropdown with the allowed statuses.
+2. Ask for a Google Drive folder for tailored resume PDFs (optional).
+3. Offer the follow-up defaults from the template.
 
-If `tracker.sheet_id` is empty, tell the user to run `/job-setup edit tracker`.
+Without Google Sheets access, the skill works in paste mode: it shows ready-to-paste rows instead of writing.
 
 ## Columns
 
@@ -68,14 +69,14 @@ The sheet has a dropdown with exactly these values. Never write any other status
 
 ## Reading dates
 
-Existing rows may use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `tracker.date_format`.
+Existing rows may use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `date_format`.
 
 ## add
 
 1. Get the job text: WebFetch the URL; if blocked or empty (LinkedIn, JS-heavy ATS), read it in the browser. For `tab`, read the active tab. For pasted text, use it as-is.
 2. Extract Company, Role, Location (work mode + region as stated; `Remote - missing` if remote with no region), and the cleanest Job Link (strip tracking parameters; LinkedIn → `https://www.linkedin.com/jobs/view/<id>/`).
 3. Duplicate check: same Job Link, or same Company + Role. If found, show the existing row and ask whether to update it instead.
-4. Fill from `/job-apply` if it ran in this session: Match Score %, Gaps (`Missing` list), Resume Version. Upload the tailored PDF to `tracker.resumes_folder` (a subfolder named after the company if one exists) and use its Drive link.
+4. Fill from `/job-apply` if it ran in this session: Match Score %, Gaps (`Missing` list), Resume Version. Upload the tailored PDF to `resumes_folder` (a subfolder named after the company if one exists) and use its Drive link.
 5. Defaults: Status `applied`, Applied at today, Last contact today. Empty fields get `-`.
 6. Show the row as a short bullet list and ask for confirmation, then append it after the last row with data.
 

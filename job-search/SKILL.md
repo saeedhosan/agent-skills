@@ -1,6 +1,8 @@
 ---
 name: job-search
 description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker, and hand picks to /job-apply. Use when the user runs /job-search or asks to find jobs.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Search
@@ -12,28 +14,27 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 - `/job-search` — default roles and locations, all sources
 - `/job-search [role] [location]` — e.g. `/job-search laravel developer remote`
 - `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `local`, `hn`, `yc`
-- `/job-search companies` — only the boards in the target companies file
+- `/job-search companies` — only the boards in `user/target-companies.md`
 - `/job-search more` — next batch, skipping everything already shown this session
 
 ## Data
 
-Find the job skills data and use the first location that has `config.yaml`:
+Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup job-search`.
 
-1. `$JOB_SKILLS_DIR` (environment variable)
-2. `~/.job-skills/`
-3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
-
-File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
-
-Settings used:
-
-- `search.*` — roles, keywords, seniority, employment, work modes, remote regions, onsite cities, local boards, posted window, max results, degree rule, exclusions
-- `profile.country`, `profile.timezone` — for the Location Rule
-- `resume.master` — for the fit check
-- `tracker.sheet_id`, `tracker.tab` — to skip jobs already tracked
-- `companies` — the target companies file
+- `../job-setup/user/profile.yaml` — `country`, `timezone`, `roles`, `employment`, `work_modes`, `remote_regions`, `onsite_cities`, `no_degree`, `exclude`
+- `user/config.yaml` — `keywords`, `seniority`, `local_boards`, `posted_within_days`, `max_results`, `exclude_titles`
+- `user/target-companies.md` — company job boards (optional)
+- `../job-apply/user/master-resume.md` — for the fit check
+- `../job-tracker/user/config.yaml` — `sheet_id`, `tab` to skip tracked jobs (optional; without it, ask the user to paste their tracked job links or skip the check)
 
 Command arguments override these for one run only.
+
+## Setup
+
+Files: `user/config.yaml`, `user/target-companies.md` (templates in `templates/`).
+
+1. Ask for core keywords, seniority, and local job boards for the user's country (offer defaults).
+2. Ask for target companies (optional: names, careers URLs, or a file). For each, try the Ashby, Lever, and Greenhouse endpoints with the likely slug; if none respond, use the careers URL as `page`; if no careers page is found, mark `unconfirmed`. Never write a slug that didn't respond.
 
 ## Sources
 
@@ -53,7 +54,7 @@ Fetch order for each endpoint: curl in the shell (works in local agents like Cla
 
 ### 2. Company ATS boards
 
-For each company in the `companies` file (`target-companies.md` in the data location). If the file is missing, skip this source.
+Check each company in `user/target-companies.md` (skip this source if the file is missing):
 
 | ATS | Endpoint |
 |---|---|
@@ -63,13 +64,13 @@ For each company in the `companies` file (`target-companies.md` in the data loca
 
 Rows typed `page` have no public job API: read the careers URL and follow links to individual postings. Rows typed `unconfirmed` get one web search for an official careers page; skip them if none turns up. Details are in the reference file.
 
-Keep only titles matching `search.roles`. Postings returned by the ATS APIs are the employer's own and count as verified open.
+Keep only titles matching the profile `roles`. Postings returned by the ATS APIs are the employer's own and count as verified open.
 
 ### 3. Browser sources (use the user's signed-in browser)
 
-- **LinkedIn Jobs:** `https://www.linkedin.com/jobs/search/?keywords=[role]&f_WT=2&f_TPR=r604800&f_JT=F` (remote, past week, full-time). Read the result list, then open only promising postings. For onsite, use `location=[city]` for each of `search.onsite_cities` and drop `f_WT`.
+- **LinkedIn Jobs:** `https://www.linkedin.com/jobs/search/?keywords=[role]&f_WT=2&f_TPR=r604800&f_JT=F` (remote, past week, full-time). Read the result list, then open only promising postings. For onsite, use `location=[city]` for each of profile `onsite_cities` and drop `f_WT`.
 - **Wellfound:** search the role with remote filter; skip if not signed in.
-- **Local boards:** for each board in `search.local_boards` (e.g. bdjobs), search the role in each of `search.onsite_cities`.
+- **Local boards:** for each board in `local_boards` (e.g. bdjobs), search the role in each of profile `onsite_cities`.
 
 Read pages at a human pace. Don't open more than ~20 postings per source per run.
 
@@ -84,15 +85,15 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 2. **Clean links:** strip tracking parameters. LinkedIn → `https://www.linkedin.com/jobs/view/[id]/`.
 3. **Dedupe:** merge the same job across sources (same company + similar title). Keep the employer or ATS link when one exists, otherwise the board link.
 4. **Skip known jobs:** read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
-5. **Filter:** apply `search.employment`, `search.posted_within_days`, `search.seniority`, `search.exclude`, and `search.no_degree`. A missing posted date is allowed but listed last.
+5. **Filter:** apply profile `employment`, `exclude`, `no_degree`, and config `posted_within_days`, `seniority`, `exclude_titles`. A missing posted date is allowed but listed last.
 6. **Eligibility (Location Rule):**
-   - `Confirmed`: a region in `search.remote_regions` named (worldwide counts), or onsite in one of `search.onsite_cities`.
+   - `Confirmed`: a region in profile `remote_regions` named (worldwide counts), or onsite in one of profile `onsite_cities`.
    - `Unclear`: remote with no region stated. Keep it.
-   - `Not eligible`: the text explicitly limits applicants to regions that exclude `profile.country` (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out `profile.timezone`). Drop it.
+   - `Not eligible`: the text explicitly limits applicants to regions that exclude profile `country` (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out profile `timezone`). Drop it.
    - A location shown only in a job card header (e.g. `Poland (Remote)`) is not a restriction.
-7. **Fit:** read `resume.master`. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered.
+7. **Fit:** read the master resume. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered.
 8. **Verify open:** before showing a job, open its link (or the ATS/single-job endpoint) and confirm it still accepts applications. Drop closed or unreachable postings.
-9. **Rank:** `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `search.max_results`.
+9. **Rank:** `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `max_results`.
 
 ## Output
 

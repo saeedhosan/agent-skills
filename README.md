@@ -25,15 +25,14 @@ npx skills add saeedhosan/agent-skills -s job-setup
 
 ## Job skills setup
 
-The job skills (`job-*`) read your personal data from outside the skill files, so updates don't overwrite it. They use the first location that has `config.yaml`:
+Run `/job-setup install` (or `/job-setup setup` if already installed). Each job skill stores your data in its own `user/` folder, created from its `templates/` folder. `user/` folders are git-ignored and kept on `/job-setup update`.
 
-1. `$JOB_SKILLS_DIR`
-2. `~/.job-skills/`
-3. Google Drive folder `job-skills` (for web agents without a file system)
+- `job-setup/user/profile.yaml` — name, contact, location, roles, filters (shared)
+- `job-apply/user/` — master resume, reserve bullets, file settings
+- `job-search/user/` — search settings, target companies
+- `job-tracker/user/` — Google Sheet and follow-up settings
 
-Files: `config.yaml`, `master-resume.md`, `resume-bullets.md`, `target-companies.md`, `resumes/`. Use `/job-setup sync` to keep a local folder and the Drive folder the same.
-
-Run `/job-setup` once to create it. Templates are in `job-setup/templates/`.
+For web agents, set up locally, then zip and upload the configured skill folders.
 
 ## Usage
 
@@ -63,8 +62,9 @@ Skills are invoked in chat with `/` followed by the skill name:
 /concise
 /saas-idea I want to build a developer tool
 /job-interview Stripe https://stripe.com/jobs/listing/... system design
-/job-setup
-/job-setup status
+/job-setup install
+/job-setup setup job-apply
+/job-setup update
 /job-search
 /job-search laravel developer remote
 /job-match https://jobs.example.com/backend-engineer

@@ -1,6 +1,8 @@
 ---
 name: job-match
 description: Match one job (URL, pasted job description, or current browser tab) against the user's resume with a minimal verdict, or triage a whole job list with `all` into an apply/skip table.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Match
@@ -13,7 +15,6 @@ description: Match one job (URL, pasted job description, or current browser tab)
 - `/job-match all` — triage the job list open in the current browser tab
 - `/job-match all [list URL]` — triage a job list page
 - `/job-match all [pasted content]` — triage pasted content with many jobs
-- Optional: `resume: [profile]` — a key in `resume.profiles` (default `resume.default_profile`)
 
 ## Routing
 
@@ -22,24 +23,19 @@ description: Match one job (URL, pasted job description, or current browser tab)
 
 ## Data
 
-Find the job skills data and use the first location that has `config.yaml`:
+Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup job-match`.
 
-1. `$JOB_SKILLS_DIR` (environment variable)
-2. `~/.job-skills/`
-3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+- `../job-setup/user/profile.yaml` — `country`, `timezone`, `roles`, `employment`, `work_modes`, `remote_regions`, `onsite_cities`, `no_degree`, `exclude`
+- `../job-apply/user/master-resume.md` — the resume
 
-File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
+## Setup
 
-Settings used:
-
-- `resume.profiles` and `resume.default_profile` — resume files; `resume.master` if no profiles are set
-- `profile.country`, `profile.timezone` — candidate location
-- `search.employment`, `search.work_modes`, `search.remote_regions`, `search.onsite_cities`, `search.no_degree`, `search.exclude`, `search.roles`
+Needs the profile (job-setup) and the master resume (job-apply). No files of its own.
 
 ## Location Rule (both modes)
 
 - A location shown in a job header or card (e.g. `Poland (Remote)`, `Idaho, United States`) is NOT a restriction. Job boards like LinkedIn show the company's or the search's location there.
-- Location is restricted only when the job text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, a required timezone overlap that rules out `profile.timezone`, or a similar explicit limit that excludes `profile.country`.
+- Location is restricted only when the job text explicitly says so: `only`, `US Remote`, `must be based in`, `residents of`, `work authorization in`, a required timezone overlap that rules out profile `timezone`, or a similar explicit limit that excludes profile `country`.
 - No explicit restriction → treat as `Unclear`, never `Not eligible` or `Skip`.
 
 ## Step 1 — Detect input
@@ -56,21 +52,20 @@ Settings used:
 
 ## Step 3 — Load the resume
 
-- Read only the selected profile's file from the data location. Do not read other profiles.
-- If no profiles are configured, read `resume.master`.
-- Never use memory or a summary in place of the resume. If neither source can be read, stop and ask for the resume.
+- Read `../job-apply/user/master-resume.md`.
+- Never use memory or a summary in place of the resume. If it can't be read, stop and ask for the resume.
 
 ## Step 4 — Analyze
 
 1. Extract eligibility region, employment type, work mode, degree, salary, posting date. Use `Not stated` when absent.
 2. Eligibility for the candidate's location:
-   - `Confirmed` — a region in `search.remote_regions` named (worldwide counts), or onsite in one of `search.onsite_cities`
+   - `Confirmed` — a region in profile `remote_regions` named (worldwide counts), or onsite in one of profile `onsite_cities`
    - `Unclear` — remote with no region stated
-   - `Not eligible` — explicit restriction excluding `profile.country`, per the Location Rule
+   - `Not eligible` — explicit restriction excluding profile `country`, per the Location Rule
    - Header-only locations follow the Location Rule (`Unclear`)
 3. List the posting's must-have requirements and check each against explicit resume evidence.
 4. Verdict:
-   - `Skip` — Not eligible, degree required (when `search.no_degree` is true), employment type not `search.employment`, matches `search.exclude`, or fewer than half the must-haves covered
+   - `Skip` — Not eligible, degree required (when profile `no_degree` is true), employment type not profile `employment`, matches profile `exclude`, or fewer than half the must-haves covered
    - `Apply` — eligibility Confirmed or Unclear and all or all-but-one must-haves covered
    - `Apply after tailoring` — otherwise
 
@@ -121,8 +116,8 @@ Only for `/job-match all`. Triages job cards from a list; does not change single
 ### A3 — Verdict per card
 
 - Apply the Location Rule to each card. Never skip on the card's location alone.
-- `Skip` — explicit location restriction excluding `profile.country`, employment type other than `search.employment`, matches `search.exclude`, or title outside `search.roles` / `search.keywords`
-- `Apply` — everything else whose title fits `search.roles`
+- `Skip` — explicit location restriction excluding profile `country`, employment type other than profile `employment`, matches profile `exclude`, or title outside profile `roles`
+- `Apply` — everything else whose title fits profile `roles`
 - Apply means open it next with `/job-match [link]` for the full match.
 
 ### A4 — Output

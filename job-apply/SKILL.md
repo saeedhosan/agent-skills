@@ -1,11 +1,13 @@
 ---
 name: job-apply
 description: Tailor the user's resume to one job posting as a clean, 1-page, ATS-optimized resume with XYZ-formula impact bullets and a human tone. Use when the user runs /job-apply with a job URL, pasted job description, or browser tab, or asks to tailor their resume for a specific job.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Apply
 
-Turn the master resume into a `resume.max_pages`-page resume (default 1) tailored to one job. It must score as a strong ATS match, read well to a recruiter in a 10-second scan, and sound like a person wrote it.
+Turn the master resume into a resume of at most `max_pages` pages tailored to one job. It must score as a strong ATS match, read well to a recruiter in a 10-second scan, and sound like a person wrote it.
 
 ## Usage
 
@@ -15,20 +17,26 @@ Turn the master resume into a `resume.max_pages`-page resume (default 1) tailore
 
 ## Data
 
-Find the job skills data and use the first location that has `config.yaml`:
+Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup job-apply`.
 
-1. `$JOB_SKILLS_DIR` (environment variable)
-2. `~/.job-skills/`
-3. Google Drive: the folder titled `job-skills` (search with the Drive connector; read files inside it by name)
+- `../job-setup/user/profile.yaml` — name and contact details for the header
+- `user/master-resume.md` — every true fact about the candidate
+- `user/resume-bullets.md` — reserve bullets (optional)
+- `user/config.yaml` — `file_name`, `max_pages`
 
-File paths in `config.yaml` are relative to that location. Write any updates back to the same location. If no location is found (for example, a web agent without Drive), ask the user to run `/job-setup` or paste `config.yaml`.
+## Setup
 
-Settings used: `profile` (header and contact), `resume.master`, `resume.reserve`, `resume.file_name`, `resume.max_pages`.
+Files: `user/master-resume.md`, `user/resume-bullets.md`, `user/config.yaml` (templates in `templates/`).
+
+1. Ask for the current resume (file, link, or pasted text). Fill `master-resume.md` from it, section by section, and ask the user to confirm each. Ask for missing numbers on strong bullets; never invent them.
+2. Ask: "Any skills recruiters ask for that you don't have?" Write them under "Not experienced".
+3. Ask for older tailored resumes (optional). Put only bullets with new facts or angles in `resume-bullets.md`; anything that conflicts with the master goes under "Verify before use".
+4. Ask for the file name pattern and page limit (defaults in the template).
 
 ## Source of truth
 
-- Read `resume.master` (`master-resume.md` in the data location). It is the primary source for facts about the candidate.
-- `resume.reserve` (`resume-bullets.md`) holds reserve bullets. Use one only when the master has no bullet, or only a weak one, for a `must` keyword or key responsibility. Follow that file's "When to use" rules. Its "Verify before use" items need the user's confirmation first.
+- Read `user/master-resume.md`. It is the primary source for facts about the candidate.
+- `user/resume-bullets.md` holds reserve bullets. Use one only when the master has no bullet, or only a weak one, for a `must` keyword or key responsibility. Follow that file's "When to use" rules. Its "Verify before use" items need the user's confirmation first.
 - Skills in the master's "Skills inventory" are confirmed and can be used freely wherever the job asks for them.
 - A skill, tool, or claim that is in neither file can be used only after the user confirms it in this session (see Step 3).
 - Never invent or inflate metrics, tools, titles, dates, team sizes, or scope. Never add a skill listed under "Not experienced".
@@ -81,7 +89,7 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 
 ## Step 5 — Select content
 
-- Header: from `profile`: name, headline, location (`city, country · Remote`), email, phone (if set), LinkedIn, GitHub, portfolio (if set).
+- Header: from the profile: name, headline, location (`city, country · Remote`), email, phone (if set), LinkedIn, GitHub, portfolio (if set).
 - Summary: 2–3 lines. Years of experience, the role's core stack, and 1–2 proof points with numbers. No adjectives about personality.
 - Skills: 4–6 grouped lines. Order the groups and the items in each group by job relevance. Drop items the job doesn't care about.
 - Experience: reverse chronological, 3–4 bullets per role (the oldest role may drop to 2 to fit the page limit). Rank bullets by job relevance, then by impact. Show ownership: the problem, the decision, the result, not a feature list.
@@ -120,12 +128,12 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 ## Step 9 — Build files
 
 - Build a `.docx` (use the docx skill if available), then convert to a text-based PDF (e.g. `soffice --headless --convert-to pdf`).
-- File names: `resume.file_name` with `{Name}` (name with underscores) and `{Company}` filled in, as `.docx` and `.pdf`.
+- File names: `file_name` with `{Name}` (name with underscores) and `{Company}` filled in, as `.docx` and `.pdf`.
 - If the user asks for Google Docs, create it there instead and export the PDF.
 
 ## Step 10 — Quality checks (do all before delivering)
 
-1. **Page limit:** check the PDF page count against `resume.max_pages` (e.g. `pdfinfo`). If over, cut the lowest-ranked bullet or skill item and rebuild. Never go below 10 pt body or 0.5 in margins to fit.
+1. **Page limit:** check the PDF page count against `max_pages` (e.g. `pdfinfo`). If over, cut the lowest-ranked bullet or skill item and rebuild. Never go below 10 pt body or 0.5 in margins to fit.
 2. **ATS parse:** extract PDF text (e.g. `pdftotext -layout`). Confirm reading order is correct, headings are present, links work, and no characters are garbled.
 3. **Keyword coverage:** every covered `must` keyword appears in the extracted text. Any covered keyword left out → revise.
 4. **Tone scan:** search the text for every banned word and em dash. Fix any hit.
@@ -153,6 +161,6 @@ Then ask: "Log this in the job tracker?" If yes, run `/job-tracker add` with thi
 ## Rules
 
 - Never fabricate experience, metrics, or keywords.
-- Never exceed `resume.max_pages`.
+- Never exceed `max_pages`.
 - Never deliver without running all Step 10 checks.
 - Keep chat output to the format above. No long explanations.
