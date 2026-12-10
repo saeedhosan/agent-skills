@@ -1,4 +1,6 @@
-# Shared profile for all job skills. Copy to job-setup/user/profile.yaml.
+# Your answers for the job skills. /job-setup saves this as job-setup/user/profile.yaml
+# and writes the values into each installed job skill.
+
 name: ""              # Full name as on the resume
 email: ""
 phone: ""             # Optional
@@ -9,12 +11,31 @@ linkedin: ""          # e.g. linkedin.com/in/your-handle
 github: ""            # e.g. github.com/your-handle
 portfolio: ""         # Optional
 
-roles: []             # e.g. [Backend Engineer, Full-Stack Engineer]
-employment: full-time
-work_modes: [Remote]  # Remote, Onsite, Hybrid
-remote_regions: [Worldwide]  # Regions you can work for, e.g. [Worldwide, Asia, APAC, Bangladesh]
-onsite_cities: []     # e.g. [Dhaka]
-no_degree: true       # true = skip roles that require a degree
-exclude:
-  - agencies, staffing, outsourcing
-  - freelance, contract, part-time, internship
+search:
+  roles: []                    # e.g. [Backend Engineer, Full-Stack Engineer]
+  keywords: []                 # e.g. [Laravel, PHP, Node.js]
+  seniority: [Mid-level, Senior]
+  employment: full-time
+  work_modes: [Remote]         # Remote, Onsite, Hybrid
+  remote_regions: [Worldwide]  # Regions you can work for, e.g. [Worldwide, Asia, APAC, Bangladesh]
+  onsite_cities: []            # e.g. [Dhaka]
+  local_boards: []             # Country job boards, e.g. [bdjobs]
+  no_degree: true
+  exclude:
+    - agencies, staffing, outsourcing
+    - freelance, contract, part-time, internship
+
+resume:
+  file_name: "{Name}_Resume_{Company}"
+  profiles: []                 # Optional extra versions for /job-match, e.g. [backend, full_stack]
+
+tracker:
+  sheet_id: ""
+  tab: Sheet1
+  resumes_folder: ""           # Google Drive folder ID (optional)
+  date_format: "Mon D, YYYY"
+  follow_up:
+    first_after_days: 7
+    next_after_days: 7
+    max_follow_ups: 2
+    ghosted_after_days: 30

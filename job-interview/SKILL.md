@@ -1,8 +1,6 @@
 ---
 name: job-interview
 description: Run realistic, company-aware mock job interviews. Use when the user provides a company name, job posting URL, and interview round, or asks to prepare for a specific interview.
-metadata:
-  version: "1.0.0"
 ---
 
 # Job Interview

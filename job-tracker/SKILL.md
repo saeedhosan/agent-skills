@@ -1,8 +1,6 @@
 ---
 name: job-tracker
 description: Track job applications in the user's Google Sheets job tracker. Add jobs, update status, list and draft follow-ups, sync replies from Gmail, and show stats. Use when the user runs /job-tracker or asks to log, update, or review job applications.
-metadata:
-  version: "1.0.0"
 ---
 
 # Job Tracker
@@ -18,23 +16,21 @@ Keep the user's Google Sheet job tracker accurate with as little typing as possi
 - `/job-tracker stats` — summary of the last 30 days
 - `/job-tracker` with no argument — show `follow-ups`, then `stats`
 
-## Data
+## Configuration
 
-Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup job-tracker`.
-
-- `user/config.yaml` — `sheet_id`, `tab`, `resumes_folder`, `date_format`, `follow_up` (`first_after_days`, `next_after_days` from Last contact, `max_follow_ups`, `ghosted_after_days` from Applied at)
-
-## Setup
-
-File: `user/config.yaml` (template in `templates/`).
-
-1. Ask for an existing Google Sheet link, or offer to create one named "Job Tracker".
-   - Existing: read row 1; list any headers from "Columns" below that are missing and offer to add them. Never rename or delete the user's columns without asking.
-   - New: create it with the "Columns" headers, freeze row 1, and add a Status dropdown with the allowed statuses.
-2. Ask for a Google Drive folder for tailored resume PDFs (optional).
-3. Offer the follow-up defaults from the template.
-
-Without Google Sheets access, the skill works in paste mode: it shows ready-to-paste rows instead of writing.
+```yaml
+sheet:
+  id: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
+  tab: Sheet1
+  header_row: 1
+resumes_folder: 1g4ZVWoL_lcGO7CHZXQVYUspm3CNF2sSV   # Drive folder for tailored resume PDFs
+date_format: "Mon D, YYYY"                          # e.g. Dec 9, 2026
+follow_up:
+  first_after_days: 7
+  next_after_days: 7      # counted from Last contact
+  max_follow_ups: 2
+  ghosted_after_days: 30  # from Applied at, with no reply
+```
 
 ## Columns
 
@@ -52,7 +48,7 @@ Read row 1 each run and map columns by header name, not by letter. Expected head
 | Gaps | Missing must-have skills, comma-separated, or `-` |
 | Resume Version | Drive link to the exact resume sent, or the version name |
 | Notes / Next Steps | Short next action or context |
-| Location | Work mode and region, e.g. `Remote - Global`, `Onsite - [city]` |
+| Location | Work mode and region, e.g. `Remote - Global`, `Onsite - Dhaka` |
 | Match Score % | ATS match from `/job-apply`, e.g. `90%`, or `-` |
 | Other sources | Other links to the same job |
 | HR Email | Recruiter or HR contact |
@@ -69,7 +65,7 @@ The sheet has a dropdown with exactly these values. Never write any other status
 
 ## Reading dates
 
-Existing rows may use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `date_format`.
+Existing rows use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `date_format`.
 
 ## add
 
@@ -93,10 +89,10 @@ Existing rows may use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`).
 
 A row is due when Status is `applied`, `screening`, or `assessment` and:
 
-- No follow-up yet and Applied at is `follow_up.first_after_days` or more ago, or
-- Follow-ups sent < `follow_up.max_follow_ups` and Last contact (or Applied at if empty) is `follow_up.next_after_days` or more ago.
+- No follow-up yet and Applied at is `first_after_days` or more ago, or
+- Follow-ups sent < `max_follow_ups` and Last contact (or Applied at if empty) is `next_after_days` or more ago.
 
-Also list rows where Applied at is `follow_up.ghosted_after_days` or more ago with `follow_up.max_follow_ups` sent and no reply. Suggest `ghosted`, but don't change them without a yes.
+Also list rows where Applied at is `ghosted_after_days` or more ago with `max_follow_ups` sent and no reply. Suggest `ghosted`, but don't change them without a yes.
 
 Skip rows whose Follow-up or Notes say not to follow up (e.g. `no follow-up`).
 

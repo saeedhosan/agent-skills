@@ -1,8 +1,6 @@
 ---
 name: job-outreach
 description: Find the right person for a job (hiring manager, recruiter, or team engineer) and draft short, impact-first outreach (LinkedIn note, email, optional cover letter) from the user's resume. Use when the user runs /job-outreach or asks to reach out, contact a recruiter, or write a cover letter for a specific job.
-metadata:
-  version: "1.0.0"
 ---
 
 # Job Outreach
@@ -16,23 +14,11 @@ Get a human to look at the application. Find one or two right people, write shor
 - Optional: `cover` — also write a cover letter
 - Optional: `referral [name]` — draft a referral ask to someone the user knows
 
-## Data
-
-Paths are relative to this skill's folder. If a file is missing, stop and tell the user to run `/job-setup setup`.
-
-- `../job-setup/user/profile.yaml` — `name`, `linkedin`, `github` for the sign-off
-- `../job-apply/user/master-resume.md` and `../job-apply/user/resume-bullets.md` — facts about the user
-- `../job-tracker/user/config.yaml` — `sheet_id`, `tab`, `date_format` (optional; without it, show the tracker update for the user to paste)
-
-## Setup
-
-No files of its own. Needs job-setup and job-apply set up.
-
 ## Sources
 
-- Facts about the user: the master resume, then the reserve bullets (skip its "Verify before use" items unless confirmed).
+- Facts about the user: `../job-apply/references/master-resume.md`, then `../job-apply/references/resume-bullets.md` (skip its "Verify before use" items unless confirmed). If neither file can be read, ask for the resume.
 - If `/job-apply` ran for this job in the session, reuse its keyword map and the bullets it chose.
-- Tracker: the job-tracker sheet.
+- Tracker: the Google Sheet configured in the `job-tracker` skill (sheet `1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw`, tab `Sheet1`).
 
 ## Step 1 — Get the job
 
@@ -60,7 +46,7 @@ Never use personal phone numbers or home addresses, even if found.
 
 ## Step 3 — Pick the hook
 
-- Choose one result from the master resume that best matches the job's top must-have or the team's product. Prefer results with numbers (latency, revenue, orders, throughput, users).
+- Choose one result from the master resume that best matches the job's top must-have or the team's product. Prefer numbers: ~850ms → ~150ms queries, 30%+ order growth, up to 10 concurrent AI calls, tenant isolation in a multi-tenant SaaS.
 - Add one specific link to the company only if it is real and checkable (their product, a recent post, an engineering blog article). No generic praise.
 
 ## Step 4 — Draft messages
@@ -68,11 +54,11 @@ Never use personal phone numbers or home addresses, even if found.
 ### LinkedIn connection note (always)
 
 - 100–150 characters (LinkedIn's limit is 300). One result, then the role.
-- Example shape: "Hi Sara, I cut API latency 900ms→200ms on a multi-tenant SaaS. Applied for your Backend Engineer role, would value connecting."
+- Example shape: "Hi Sara, I cut query time 850ms→150ms on a multi-tenant SaaS. Applied for your Backend Engineer role, would value connecting."
 
 ### LinkedIn message or email (when the channel allows it)
 
-- Email subject: role and one hook, under 8 words ("Backend Engineer: [core skill], [domain]").
+- Email subject: role and one hook, under 8 words ("Backend Engineer: Laravel, multi-tenant SaaS").
 - Body: 3–5 short sentences.
   1. Applied for [role] (or interested in it), one line.
   2. One or two results that match their top must-haves.
@@ -101,7 +87,7 @@ Never use personal phone numbers or home addresses, even if found.
 After the user sends a message (they confirm), ask: "Log this in the tracker?" If yes, update the job's row:
 
 - HR Email: the contact's email, or name + LinkedIn URL.
-- Last contact: today, in `date_format`.
+- Last contact: today, in `Mon D, YYYY` format.
 - Notes / Next Steps: append `Outreach: [name, title] via [channel], [date]`.
 - If the job isn't in the tracker, run `/job-tracker add` first.
 
