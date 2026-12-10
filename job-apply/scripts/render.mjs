@@ -4,11 +4,12 @@
 // Usage:
 //   node render.mjs <resume.html> <resume.pdf> [--fit] [--max-pages 1]
 //
-// --fit       Adjust only spacing (--gap 0.6–1.5) and line height (--line 1.15–1.35) so the
-//             content fills 96–99.5% of the last page without overflowing, and write the
-//             values back into the HTML file. Font sizes and margins are never changed.
-//             If spacing alone can't get there, status is overflow (cut content) or
-//             underfill (add content).
+// --fit       Starting from the template's FlowCV spacing, adjust section/entry spacing
+//             (--gap 0.8–1.6), then line height (--line 1.125–1.2), then body size
+//             (--body up to 10.5pt) so the content fills 96–99.5% of the last page
+//             without overflowing. Writes the chosen values back into the HTML file.
+//             Margins and heading sizes never change. If that can't get there, status is
+//             overflow (cut content) or underfill (add content).
 //
 // Prints a JSON report:
 //   pages, fill (last page, %), status (ok | overflow | underfill),
@@ -19,8 +20,8 @@
 // (or a global install). Falls back to a system Chrome if Playwright's browser is missing.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { resolve, dirname, join } from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const args = process.argv.slice(2);
@@ -33,6 +34,7 @@ if (!htmlArg || !pdfArg) {
   process.exit(2);
 }
 const htmlPath = resolve(htmlArg);
+const fontsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "fonts");
 const pdfPath = resolve(pdfArg);
 
 async function loadChromium() {
@@ -106,7 +108,18 @@ const chromium = await loadChromium();
 const browser = await launch(chromium);
 const page = await browser.newPage();
 await page.emulateMedia({ media: "print" });
-await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "networkidle" });
+async function open() {
+  await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "networkidle" });
+  // Load the bundled fonts by absolute path so the HTML can live in any folder.
+  const face = (file, weight, style) =>
+    `@font-face{font-family:"IBM Plex Sans";src:url("${pathToFileURL(join(fontsDir, file)).href}") format("woff2");font-weight:${weight};font-style:${style};}`;
+  await page.addStyleTag({ content: [
+    face("IBMPlexSans-Regular.woff2", 400, "normal"), face("IBMPlexSans-Bold.woff2", 700, "normal"),
+    face("IBMPlexSans-Italic.woff2", 400, "italic"), face("IBMPlexSans-BoldItalic.woff2", 700, "italic"),
+  ].join("") });
+  await page.evaluate(async () => { await document.fonts.ready; });
+}
+await open();
 const pageWidthPx = await page.evaluate(() => {
   const p = document.createElement("div");
   p.style.cssText = "position:absolute;width:var(--page-width)";
@@ -116,47 +129,53 @@ const pageWidthPx = await page.evaluate(() => {
 await page.setViewportSize({ width: pageWidthPx || 816, height: 1100 });
 
 const getVar = (name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
-const setVars = (line, gap) => page.evaluate(([l, g]) => {
+const setVars = (line, gap, body) => page.evaluate(([l, g, b]) => {
   document.documentElement.style.setProperty("--line", String(l));
   document.documentElement.style.setProperty("--gap", String(g));
-}, [line, gap]);
+  if (b) document.documentElement.style.setProperty("--body", b + "pt");
+}, [line, gap, body]);
 
-let line = parseFloat(await getVar("--line")) || 1.25;
+let line = parseFloat(await getVar("--line")) || 1.125;
+let body = parseFloat(await getVar("--body")) || 10;
 let gap = parseFloat(await getVar("--gap")) || 1;
 let m = await page.evaluate(measure);
 
 if (fit) {
-  const LO = 0.96, HI = 0.995, GAP_MIN = 0.6, GAP_MAX = 1.5;
-  const tryFit = async (l) => {
-    let a = GAP_MIN, b = GAP_MAX, best = null;
-    for (let i = 0; i < 18; i++) {
-      const g = (a + b) / 2;
-      await setVars(l, g);
+  const LO = 0.96, HI = 0.995, GAP_MIN = 0.8, GAP_MAX = 1.6;
+  const tryFit = async (l, bd) => {
+    let lo = GAP_MIN, hi = GAP_MAX, best = null;
+    for (let i = 0; i < 16; i++) {
+      const g = (lo + hi) / 2;
+      await setVars(l, g, bd);
       const r = await page.evaluate(measure);
       const over = r.pages > maxPages || (r.pages === maxPages && r.fill > HI);
-      if (!over && r.pages === maxPages && r.fill >= LO) best = { g, r };
-      if (over) b = g; else a = g;
+      if (!over && r.pages === maxPages && r.fill >= LO) best = g;
+      if (over) hi = g; else lo = g;
     }
     return best;
   };
-  let result = null;
-  for (const l of [line, 1.25, 1.2, 1.3, 1.15, 1.35]) {
-    result = await tryFit(l);
-    if (result) { line = l; gap = Math.round(result.g * 100) / 100; break; }
+  const bodies = [...new Set([body, 10.25, 10.5].filter((x) => x >= body && x <= 10.5))];
+  const lines = [...new Set([line, 1.125, 1.15, 1.175, 1.2].filter((x) => x >= line))];
+  let found = false;
+  outer: for (const bd of bodies) {
+    for (const l of lines) {
+      const g = await tryFit(l, bd);
+      if (g !== null) { line = l; body = bd; gap = Math.round(g * 100) / 100; found = true; break outer; }
+    }
   }
-  if (!result) {
-    // Pick the tightest or loosest setting to report the direction to fix.
-    await setVars(1.15, 0.6);
+  if (!found) {
+    // Report the direction to fix: tightest setting still overflows → cut; loosest still short → add.
+    await setVars(lines[0], GAP_MIN, bodies[0]);
     const tight = await page.evaluate(measure);
-    if (tight.pages > maxPages || (tight.pages === maxPages && tight.fill > HI)) { line = 1.15; gap = 0.6; }
-    else { line = 1.35; gap = 1.5; }
+    if (tight.pages > maxPages || (tight.pages === maxPages && tight.fill > HI)) { line = lines[0]; gap = GAP_MIN; body = bodies[0]; }
+    else { line = lines[lines.length - 1]; gap = GAP_MAX; body = bodies[bodies.length - 1]; }
   }
-  await setVars(line, gap);
-  // Write chosen values back into the HTML source.
   let src = readFileSync(htmlPath, "utf8");
-  src = src.replace(/--line:\s*[\d.]+;/, `--line: ${line};`).replace(/--gap:\s*[\d.]+;/, `--gap: ${gap};`);
+  src = src.replace(/--line:\s*[\d.]+;/, `--line: ${line};`)
+           .replace(/--gap:\s*[\d.]+;/, `--gap: ${gap};`)
+           .replace(/--body:\s*[\d.]+pt;/, `--body: ${body}pt;`);
   writeFileSync(htmlPath, src);
-  await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "networkidle" });
+  await open();
   m = await page.evaluate(measure);
 }
 
@@ -196,7 +215,7 @@ console.log(JSON.stringify({
   fill: Math.round(m.fill * 1000) / 10,
   status,
   singleWordLines: m.single,
-  line, gap,
+  body, line, gap,
   fonts,
   hint,
 }, null, 2));

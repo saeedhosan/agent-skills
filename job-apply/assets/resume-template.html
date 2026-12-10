@@ -4,55 +4,75 @@
 <meta charset="utf-8">
 <title>{Name} Resume</title>
 <style>
-  /* Edit only these values. Limits: body 10–10.5pt, headings 12–13pt, name 18–20pt, margins 0.5–0.75in. */
+  /* FlowCV "Classic Pure" layout, measured from a FlowCV PDF export.
+     Edit only these values. Limits: body 10–10.5pt, headings 12–13pt, name 18–20pt. */
   :root {
     --page-width: 8.5in;     /* Letter. A4: 210mm */
     --page-height: 11in;     /* Letter. A4: 297mm */
-    --margin: 0.55in;
-    --body: 10.25pt;
+    --margin-x: 39.75pt;     /* ~0.55in */
+    --margin-top: 25.5pt;
+    --margin-bottom: 20pt;
+    --body: 10pt;
     --heading: 12pt;
-    --name: 19pt;
-    --line: 1.25;            /* render.mjs --fit adjusts this */
-    --gap: 1;                /* render.mjs --fit adjusts this (spacing multiplier) */
-    --text: #111;
-    --muted: #444;
+    --name: 18pt;
+    --headline: 15pt;
+    --line: 1.125;           /* 11.25pt at 10pt body; render.mjs --fit may raise it */
+    --gap: 1;                /* multiplier for section and entry spacing; render.mjs --fit adjusts it */
   }
+  @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-BoldItalic.woff2") format("woff2"); font-weight: 700; font-style: italic; }
+
   @page { size: var(--page-width) var(--page-height); margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #fff; }
   body {
-    font-family: Calibri, Carlito, Arial, "Liberation Sans", Helvetica, sans-serif;
+    font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
     font-size: var(--body);
     line-height: var(--line);
-    color: var(--text);
+    color: #000;
     -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .page { width: var(--page-width); padding: var(--margin); }
+  .page { width: var(--page-width); padding: var(--margin-top) var(--margin-x) var(--margin-bottom); }
   a { color: inherit; text-decoration: none; }
   p, li { text-wrap: pretty; hyphens: none; overflow-wrap: normal; }
+  b { font-weight: 700; }
 
-  header { text-align: center; margin-bottom: calc(6pt * var(--gap)); }
-  h1 { font-size: var(--name); font-weight: 700; line-height: 1.1; }
-  .headline { font-size: calc(var(--body) + 1pt); margin-top: calc(2pt * var(--gap)); }
-  .contact { color: var(--muted); margin-top: calc(2pt * var(--gap)); }
+  /* Header: centered name, headline, contact row with | separators */
+  header { text-align: center; }
+  h1 { font-size: var(--name); font-weight: 700; line-height: 1.3; }
+  .headline { font-size: var(--headline); line-height: 1.3; }
+  .contact { margin-top: 7.5pt; line-height: 1.3; }
   .contact span { white-space: nowrap; }
-  .contact span + span::before { content: " | "; }
+  .contact span + span::before { content: "|"; margin: 0 6.5pt; }
 
-  section { margin-top: calc(8pt * var(--gap)); }
+  /* Sections: bold heading with a full-width 0.75pt rule */
+  section { margin-top: calc(9pt * var(--gap)); }
+  header + section { margin-top: calc(12pt * var(--gap)); }
   h2 {
-    font-size: var(--heading); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-    border-bottom: 0.75pt solid var(--text); padding-bottom: 1pt; margin-bottom: calc(4pt * var(--gap));
+    font-size: var(--heading); font-weight: 700; line-height: 1.27;
+    border-bottom: 0.75pt solid #000;
   }
-  .row { display: flex; justify-content: space-between; gap: 12pt; }
-  .row .right { white-space: nowrap; }
-  .role { margin-top: calc(5pt * var(--gap)); break-inside: avoid; }
-  .role:first-of-type { margin-top: 0; }
-  .role .title { font-weight: 700; }
-  .role .meta { color: var(--muted); }
-  ul { padding-left: 13pt; margin-top: calc(2pt * var(--gap)); }
-  li { margin-top: calc(1.5pt * var(--gap)); }
-  .skills p { margin-top: calc(1.5pt * var(--gap)); }
-  .skills b { font-weight: 700; }
+  h2 + * { margin-top: 5.5pt; }
+
+  /* Entries: "Title, Company" left, "Dates | Type (Country)" right */
+  .entry { break-inside: avoid; }
+  .entry + .entry { margin-top: calc(6.75pt * var(--gap)); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+  .row .right { white-space: nowrap; text-align: right; }
+  .link { padding-left: 8pt; }
+  .link i { font-style: italic; }
+  .link + ul { margin-top: calc(6.75pt * var(--gap)); }
+
+  /* Bullets: 3pt round dot, text indented 9pt */
+  ul { list-style: none; }
+  li { position: relative; padding-left: 9pt; }
+  li::before {
+    content: ""; position: absolute; left: 1.5pt; top: calc(var(--body) * var(--line) / 2 - 1.5pt);
+    width: 3pt; height: 3pt; border-radius: 50%; background: #000;
+  }
 </style>
 </head>
 <body>
@@ -60,11 +80,11 @@
 
   <header>
     <h1>{Name}</h1>
-    <div class="headline">{Headline matching the job title} | {Core stack}</div>
+    <div class="headline">{Title matching the job} | {Core stack}</div>
     <div class="contact">
-      <span>{City, Country} · Remote</span>
       <span><a href="mailto:{email}">{email}</a></span>
-      <span>{phone}</span>
+      <span><a href="tel:{phone}">{phone}</a></span>
+      <span>{Country} (Remote)</span>
       <span><a href="https://{linkedin}">{linkedin}</a></span>
       <span><a href="https://{github}">{github}</a></span>
     </div>
@@ -72,38 +92,48 @@
 
   <section>
     <h2>Summary</h2>
-    <p>{2–3 lines}</p>
+    <p>{2–4 lines}</p>
   </section>
 
   <section class="skills">
     <h2>Technical Skills</h2>
-    <p><b>{Group}:</b> {items}</p>
+    <div>
+      <p><b>{Group}:</b> {items}</p>
+    </div>
   </section>
 
   <section>
     <h2>Professional Experience</h2>
-    <div class="role">
-      <div class="row"><span class="title">{Title}, {Company}</span><span class="right">{Mon YYYY} – {Mon YYYY}</span></div>
-      <div class="row meta"><span>{one-line company context, optional}</span><span class="right">{Remote (Country)}</span></div>
-      <ul>
-        <li>{XYZ bullet with <b>key result</b>}</li>
-      </ul>
+    <div>
+      <div class="entry">
+        <div class="row"><span><b>{Title},</b> {Company}</span><span class="right">{Mon YYYY} – {Mon YYYY} | {Contract (Country)}</span></div>
+        <ul>
+          <li>{Result-first bullet with <b>key result</b>}</li>
+        </ul>
+      </div>
     </div>
   </section>
 
   <section>
     <h2>Projects</h2>
-    <div class="role">
-      <div class="row"><span class="title">{Project}, {short description}</span><span class="right">{Mon YYYY} – Present</span></div>
-      <ul>
-        <li>{bullet}</li>
-      </ul>
+    <div>
+      <div class="entry">
+        <div class="row"><span><b>{Project},</b> {Short description} | {Stack}</span><span class="right">{Mon YYYY} – Present</span></div>
+        <div class="link"><i>Link</i>: <a href="https://{url}">{url}</a></div>
+        <ul>
+          <li>{bullet}</li>
+        </ul>
+      </div>
     </div>
   </section>
 
   <section>
     <h2>Education &amp; Certifications</h2>
-    <div class="row"><span>{Name}, {Institution}</span><span class="right">{Completed Mon YYYY}</span></div>
+    <div>
+      <div class="entry">
+        <div class="row"><span><b>{Name},</b> {Institution} - Completed</span><span class="right">{Mon YYYY}</span></div>
+      </div>
+    </div>
   </section>
 
 </div>
