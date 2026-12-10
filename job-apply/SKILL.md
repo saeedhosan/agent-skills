@@ -124,6 +124,7 @@ Build the resume as HTML and render it straight to PDF with headless Chromium. D
 
    For 2 pages add `--max-pages 2`. `--fit` starts from Classic Pure spacing and adjusts section spacing, then line height, then body size (up to 10.5 pt) so the content fills 96–99.5% of the last page. It writes the values back into the HTML and prints a JSON report. The script loads the bundled fonts itself, so the HTML can live in any folder. It needs Playwright (`npm i -D playwright && npx playwright install chromium`); it falls back to a system Chrome.
 4. Act on the report and re-run until `status` is `ok` and `singleWordLines` is empty:
+   - `too-wide` → shorten the lines in `tooWide` (e.g. show `LinkedIn` instead of the full URL as the link text). Otherwise Chrome shrinks the whole PDF to fit.
    - `overflow` → cut the lowest-ranked bullet or skill item.
    - `underfill` → add the next most relevant bullet (master, then reserve) or a skills line. Never pad with filler.
    - `singleWordLines` → reword those lines (shorter or longer) so the last line has at least two words.
