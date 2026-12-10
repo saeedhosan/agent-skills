@@ -20,6 +20,7 @@ npx skills add saeedhosan/agent-skills -s job-apply
 npx skills add saeedhosan/agent-skills -s job-tracker
 npx skills add saeedhosan/agent-skills -s job-outreach
 npx skills add saeedhosan/agent-skills -s job-search
+npx skills add saeedhosan/agent-skills -s job-setup
 ```
 
 ## Usage
@@ -38,6 +39,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-apply` | Job Apply            | Tailor a 1-page, ATS-optimized resume to a job posting        |
 | `/job-tracker` | Job Tracker        | Log applications, update status, draft follow-ups, sync Gmail |
 | `/job-outreach` | Job Outreach     | Find the hiring contact and draft short, impact-first outreach |
+| `/job-setup`  | Job Setup          | Personalize, check, and update the job skills with your data  |
 | `/job-search` | Job Search         | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
 
 ### Examples
@@ -49,6 +51,8 @@ Skills are invoked in chat with `/` followed by the skill name:
 /concise
 /saas-idea I want to build a developer tool
 /job-interview Stripe https://stripe.com/jobs/listing/... system design
+/job-setup setup
+/job-setup status
 /job-search
 /job-search laravel developer remote
 /job-match https://jobs.example.com/backend-engineer
