@@ -114,7 +114,7 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 Build the resume as HTML and render it straight to PDF with headless Chromium. Don't make a DOCX: converting it changes fonts and line breaks.
 
 1. Copy `assets/resume-template.html` (next to this file) to the working folder as `[file name].html`. Fill it with the selected content, repeating the `.entry`, `li`, and skills `p` blocks as needed. Keep the structure and classes; change `:root` values only for page size or to stay within the size limits.
-2. Page size: Letter (`8.5in` × `11in`) by default; A4 (`210mm` × `297mm`) if the job is in a country that uses A4 and the user hasn't said otherwise.
+2. Page size: Letter by default; A4 if the job is in a country that uses A4 and the user hasn't said otherwise. For A4, set `--page-width: 210mm`, `--page-height: 297mm`, and `@page { size: 210mm 297mm; }`.
 3. Render and fit:
 
    ```bash

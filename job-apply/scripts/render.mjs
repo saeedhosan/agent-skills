@@ -6,7 +6,8 @@
 //
 // --fit       Starting from the template's FlowCV spacing, adjust section/entry spacing
 //             (--gap 0.8–1.6), then line height (--line 1.125–1.2), then body size
-//             (--body up to 10.5pt) so the content fills 96–99.5% of the last page
+//             (--body up to 10.5pt) so the content fills 96–99.5% of the last page (at least
+//             50% when --max-pages is above 1)
 //             without overflowing. Writes the chosen values back into the HTML file.
 //             Margins and heading sizes never change. If that can't get there, status is
 //             overflow (cut content) or underfill (add content).
@@ -68,9 +69,9 @@ async function launch(chromium) {
 const measure = () => {
   const pageEl = document.querySelector(".page") || document.body;
   const probe = document.createElement("div");
-  probe.style.cssText = "position:absolute;visibility:hidden;height:var(--page-height);width:1px";
+  probe.style.cssText = "position:absolute;visibility:hidden;width:1px;height:calc(var(--page-height) - var(--margin-top, 0pt) - var(--margin-bottom, 0pt))";
   document.body.appendChild(probe);
-  const pageH = probe.getBoundingClientRect().height;
+  const pageH = probe.getBoundingClientRect().height; // printable height per page
   probe.remove();
   const contentH = pageEl.getBoundingClientRect().height;
   const pages = Math.max(1, Math.ceil((contentH - 0.5) / pageH));
@@ -141,7 +142,7 @@ let gap = parseFloat(await getVar("--gap")) || 1;
 let m = await page.evaluate(measure);
 
 if (fit) {
-  const LO = 0.96, HI = 0.995, GAP_MIN = 0.8, GAP_MAX = 1.6;
+  const LO = maxPages > 1 ? 0.5 : 0.96, HI = 0.995, GAP_MIN = 0.8, GAP_MAX = 1.6;
   const tryFit = async (l, bd) => {
     let lo = GAP_MIN, hi = GAP_MAX, best = null;
     for (let i = 0; i < 16; i++) {
@@ -203,7 +204,7 @@ const pdfText = readFileSync(pdfPath, "latin1");
 const pdfPages = (pdfText.match(/\/Type\s*\/Page(?!s)/g) || []).length || m.pages;
 
 const status = pdfPages > maxPages ? "overflow"
-  : pdfPages === maxPages && m.fill < 0.96 ? "underfill" : "ok";
+  : pdfPages === maxPages && m.fill < (maxPages > 1 ? 0.5 : 0.96) ? "underfill" : "ok";
 const hint = status === "overflow" ? "Cut the lowest-ranked bullet or skill item, then re-run with --fit."
   : status === "underfill" ? "Add one relevant bullet (master or reserve) or a skills line, then re-run with --fit."
   : m.single.length ? "Reword the listed lines so the last line has two or more words, then re-run."
