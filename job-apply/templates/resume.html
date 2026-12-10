@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{NAME}} Resume</title>
+<style>
+  /* Page: A4 by default; use "size: Letter" for US/Canada jobs. */
+  @page { size: A4; margin: 0.55in 0.6in; }
+  :root {
+    --body: 10.25pt;        /* 10–10.5pt */
+    --leading: 1.28;        /* 1.2–1.35 */
+    --section-gap: 9pt;     /* space above each section */
+    --item-gap: 5pt;        /* space between roles/projects */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: var(--body); line-height: var(--leading); color: #111; }
+  p, li { text-wrap: pretty; hyphens: none; overflow-wrap: normal; }
+  a { color: inherit; text-decoration: none; }
+  h1 { font-size: 19pt; line-height: 1.1; font-weight: 700; }
+  .headline { font-size: 11pt; margin-top: 2pt; }
+  .contact { margin-top: 3pt; }
+  .contact span + span::before { content: " | "; }
+  h2 { font-size: 12pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3pt;
+       border-bottom: 0.75pt solid #111; margin-top: var(--section-gap); padding-bottom: 1pt; margin-bottom: 3pt; }
+  .item { margin-top: var(--item-gap); break-inside: avoid; }
+  .item:first-of-type { margin-top: 0; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .row .title { font-weight: 700; }
+  .row .date { white-space: nowrap; }
+  .sub { font-style: italic; }
+  ul { margin-top: 1.5pt; padding-left: 13pt; }
+  li { margin-top: 1pt; }
+  .skills p { margin-top: 1pt; }
+  .skills b { font-weight: 700; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>{{NAME}}</h1>
+    <div class="headline">{{HEADLINE}}</div>
+    <div class="contact">
+      <span>{{CITY}}, {{COUNTRY}} · {{WORK_MODE}}</span>
+      <span><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></span>
+      <span>{{PHONE}}</span>
+      <span><a href="https://{{LINKEDIN}}">{{LINKEDIN}}</a></span>
+      <span><a href="https://{{GITHUB}}">{{GITHUB}}</a></span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Summary</h2>
+    <p>{{SUMMARY}}</p>
+  </section>
+
+  <section class="skills">
+    <h2>Technical Skills</h2>
+    <p><b>{{GROUP}}:</b> {{ITEMS}}</p>
+    <!-- 4–6 groups -->
+  </section>
+
+  <section>
+    <h2>Professional Experience</h2>
+    <div class="item">
+      <div class="row"><span class="title">{{TITLE}}, {{COMPANY}}</span><span class="date">{{Mon YYYY – Mon YYYY}}</span></div>
+      <div class="sub">{{EMPLOYMENT TYPE}} · {{LOCATION}}</div>
+      <ul>
+        <li>{{BULLET}}</li>
+      </ul>
+    </div>
+    <!-- one .item per role -->
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="item">
+      <div class="row"><span class="title">{{PROJECT}}</span><span class="date">{{Mon YYYY – Present}}</span></div>
+      <div class="sub">{{STACK}} · <a href="https://{{LINK}}">{{LINK}}</a></div>
+      <ul>
+        <li>{{BULLET}}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Education &amp; Certifications</h2>
+    <p>{{CERTIFICATION}}, {{INSTITUTION}} · {{Completed Mon YYYY}}</p>
+  </section>
+</body>
+</html>

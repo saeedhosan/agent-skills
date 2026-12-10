@@ -1,6 +1,8 @@
 ---
 name: job-apply
 description: Tailor the user's resume to one job posting as a clean, 1-page, ATS-optimized resume with XYZ-formula impact bullets and a human tone. Use when the user runs /job-apply with a job URL, pasted job description, or browser tab, or asks to tailor their resume for a specific job.
+metadata:
+  version: "1.1.0"
 ---
 
 # Job Apply
@@ -103,18 +105,35 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 - Dates as `Mon YYYY – Mon YYYY` on the same line as the role. Titles and dates must match the master exactly.
 - Contact details in the body, not the document header/footer.
 - Email, LinkedIn, GitHub, and project links are clickable, with the link text visible (linkedin.com/in/saeedhosan).
-- No words broken across line endings.
+- No words broken across line endings, and no line that ends on a single leftover word.
+- Fill the page: no large blank space at the bottom.
 
-## Step 9 — Build files
+## Step 9 — Build the PDF
 
-- Build a `.docx` (use the docx skill if available), then convert to a text-based PDF (e.g. `soffice --headless --convert-to pdf`).
-- File names: `Saeed_Hosan_Resume_<Company>.docx` and `.pdf`.
-- If the user asks for Google Docs, create it there instead and export the PDF.
+Build the resume as HTML and render it straight to PDF with headless Chromium. Don't make a DOCX: converting it changes fonts and line breaks.
+
+1. Copy `assets/resume-template.html` (next to this file) to the working folder as `[file name].html`. Fill it with the selected content. Edit only the `:root` values and the content; keep the structure and classes.
+2. Page size: Letter (`8.5in` × `11in`) by default; A4 (`210mm` × `297mm`) if the job is in a country that uses A4 and the user hasn't said otherwise.
+3. Render and fit:
+
+   ```bash
+   node scripts/render.mjs [file name].html [file name].pdf --fit
+   ```
+
+   `--fit` adjusts only spacing and line height so the content fills 96–99.5% of the page, writes those values back into the HTML, and prints a JSON report. It needs Playwright (`npm i -D playwright && npx playwright install chromium`); it falls back to a system Chrome.
+4. Act on the report and re-run until `status` is `ok` and `singleWordLines` is empty:
+   - `overflow` → cut the lowest-ranked bullet or skill item.
+   - `underfill` → add the next most relevant bullet (master, then reserve) or a skills line. Never pad with filler.
+   - `singleWordLines` → reword those lines (shorter or longer) so the last line has at least two words.
+   - `fonts` should show Calibri, Carlito, Arial, Liberation Sans, or Helvetica. Anything else means the fallback font changed the layout; install Carlito or Liberation Sans and re-run.
+5. File name: `Saeed_Hosan_Resume_<Company>.pdf`. Keep the HTML next to it so later edits re-render the same way.
+
+If there is no shell or Node.js, write the HTML file and tell the user to print it to PDF from Chrome (Save as PDF, margins None, background graphics on).
 
 ## Step 10 — Quality checks (do all before delivering)
 
-1. **1 page:** check the PDF page count (e.g. `pdfinfo`). If over, cut the lowest-ranked bullet or skill item and rebuild. Never go below 10 pt body or 0.5 in margins to fit.
-2. **ATS parse:** extract PDF text (e.g. `pdftotext -layout`). Confirm reading order is correct, headings are present, links work, and no characters are garbled.
+1. **Layout:** the render report shows `pages: 1`, `status: ok`, and no `singleWordLines`. Never go below 10 pt body or 0.5 in margins to fit.
+2. **ATS parse:** extract the PDF text (e.g. `pdftotext -layout`, or read the PDF). Confirm reading order is correct, headings are present, links work, and no characters are garbled.
 3. **Keyword coverage:** every covered `must` keyword appears in the extracted text. Any covered keyword left out → revise.
 4. **Tone scan:** search the text for every banned word and em dash. Fix any hit.
 5. **Truth check:** every bullet maps to a master or reserve line. Remove anything that doesn't, and any "Verify before use" item the user hasn't confirmed.
@@ -122,7 +141,7 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 
 ## Output
 
-Deliver the PDF and DOCX, then only this:
+Deliver the PDF, then only this:
 
 ```md
 ## [Company] — [Job title]
@@ -141,6 +160,6 @@ Then ask: "Log this in the job tracker?" If yes, run `/job-tracker add` with thi
 ## Rules
 
 - Never fabricate experience, metrics, or keywords.
-- Never exceed 1 page.
+- Never exceed 1 page or leave the page visibly underfilled.
 - Never deliver without running all Step 10 checks.
 - Keep chat output to the format above. No long explanations.

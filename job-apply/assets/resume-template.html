@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{Name} Resume</title>
+<style>
+  /* Edit only these values. Limits: body 10–10.5pt, headings 12–13pt, name 18–20pt, margins 0.5–0.75in. */
+  :root {
+    --page-width: 8.5in;     /* Letter. A4: 210mm */
+    --page-height: 11in;     /* Letter. A4: 297mm */
+    --margin: 0.55in;
+    --body: 10.25pt;
+    --heading: 12pt;
+    --name: 19pt;
+    --line: 1.25;            /* render.mjs --fit adjusts this */
+    --gap: 1;                /* render.mjs --fit adjusts this (spacing multiplier) */
+    --text: #111;
+    --muted: #444;
+  }
+  @page { size: var(--page-width) var(--page-height); margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    font-family: Calibri, Carlito, Arial, "Liberation Sans", Helvetica, sans-serif;
+    font-size: var(--body);
+    line-height: var(--line);
+    color: var(--text);
+    -webkit-print-color-adjust: exact;
+  }
+  .page { width: var(--page-width); padding: var(--margin); }
+  a { color: inherit; text-decoration: none; }
+  p, li { text-wrap: pretty; hyphens: none; overflow-wrap: normal; }
+
+  header { text-align: center; margin-bottom: calc(6pt * var(--gap)); }
+  h1 { font-size: var(--name); font-weight: 700; line-height: 1.1; }
+  .headline { font-size: calc(var(--body) + 1pt); margin-top: calc(2pt * var(--gap)); }
+  .contact { color: var(--muted); margin-top: calc(2pt * var(--gap)); }
+  .contact span { white-space: nowrap; }
+  .contact span + span::before { content: " | "; }
+
+  section { margin-top: calc(8pt * var(--gap)); }
+  h2 {
+    font-size: var(--heading); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 0.75pt solid var(--text); padding-bottom: 1pt; margin-bottom: calc(4pt * var(--gap));
+  }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .row .right { white-space: nowrap; }
+  .role { margin-top: calc(5pt * var(--gap)); break-inside: avoid; }
+  .role:first-of-type { margin-top: 0; }
+  .role .title { font-weight: 700; }
+  .role .meta { color: var(--muted); }
+  ul { padding-left: 13pt; margin-top: calc(2pt * var(--gap)); }
+  li { margin-top: calc(1.5pt * var(--gap)); }
+  .skills p { margin-top: calc(1.5pt * var(--gap)); }
+  .skills b { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>{Name}</h1>
+    <div class="headline">{Headline matching the job title} | {Core stack}</div>
+    <div class="contact">
+      <span>{City, Country} · Remote</span>
+      <span><a href="mailto:{email}">{email}</a></span>
+      <span>{phone}</span>
+      <span><a href="https://{linkedin}">{linkedin}</a></span>
+      <span><a href="https://{github}">{github}</a></span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Summary</h2>
+    <p>{2–3 lines}</p>
+  </section>
+
+  <section class="skills">
+    <h2>Technical Skills</h2>
+    <p><b>{Group}:</b> {items}</p>
+  </section>
+
+  <section>
+    <h2>Professional Experience</h2>
+    <div class="role">
+      <div class="row"><span class="title">{Title}, {Company}</span><span class="right">{Mon YYYY} – {Mon YYYY}</span></div>
+      <div class="row meta"><span>{one-line company context, optional}</span><span class="right">{Remote (Country)}</span></div>
+      <ul>
+        <li>{XYZ bullet with <b>key result</b>}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="role">
+      <div class="row"><span class="title">{Project}, {short description}</span><span class="right">{Mon YYYY} – Present</span></div>
+      <ul>
+        <li>{bullet}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Education &amp; Certifications</h2>
+    <div class="row"><span>{Name}, {Institution}</span><span class="right">{Completed Mon YYYY}</span></div>
+  </section>
+
+</div>
+</body>
+</html>
