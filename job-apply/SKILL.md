@@ -1,6 +1,8 @@
 ---
 name: job-apply
 description: Tailor the user's resume to one job posting as a clean, 1-page, ATS-optimized resume with XYZ-formula impact bullets and a human tone. Use when the user runs /job-apply with a job URL, pasted job description, or browser tab, or asks to tailor their resume for a specific job.
+metadata:
+  version: "1.1.0"
 ---
 
 # Job Apply
@@ -96,25 +98,43 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 
 ## Step 8 — Format (ATS-safe, clean)
 
-- Style: FlowCV "Classic Pure" look (https://flowcv.com/resume-template/classic-pure). Single column, ATS-friendly. No tables, text boxes, columns, icons, images, graphs, or skill bars.
+- Style: FlowCV "Classic Pure" (https://flowcv.com/resume-template/classic-pure), reproduced by `assets/resume-template.html`. Single column, ATS-friendly. No tables, text boxes, columns, icons, images, graphs, or skill bars.
 - Standard section headings, in this order: Summary, Technical Skills, Professional Experience, Projects (optional), Education & Certifications.
-- Font: Calibri, Arial, or Helvetica. Body 10–10.5 pt, section headings 12–13 pt, name 18–20 pt. Margins 0.5–0.75 in. Plain round bullets. Consistent spacing and alignment.
+- Font: IBM Plex Sans (bundled in `assets/fonts/`). Body 10–10.5 pt, section headings 12–13 pt, name 18–20 pt, headline 15 pt. Classic Pure margins (0.55 in sides). Plain round bullets. Consistent spacing and alignment.
+- Pages: 1 by default. Maximum 2, only when the user asks for 2.
 - Bold the key technologies and results in bullets, sparingly (1–2 phrases per bullet).
-- Dates as `Mon YYYY – Mon YYYY` on the same line as the role. Titles and dates must match the master exactly.
+- Entry line: **Title,** Company on the left; `Mon YYYY – Mon YYYY | Type (Country)` on the right. Titles and dates must match the master exactly.
 - Contact details in the body, not the document header/footer.
 - Email, LinkedIn, GitHub, and project links are clickable, with the link text visible (linkedin.com/in/saeedhosan).
-- No words broken across line endings.
+- No words broken across line endings, and no line that ends on a single leftover word.
+- Fill the page: no large blank space at the bottom.
 
-## Step 9 — Build files
+## Step 9 — Build the PDF
 
-- Build a `.docx` (use the docx skill if available), then convert to a text-based PDF (e.g. `soffice --headless --convert-to pdf`).
-- File names: `Saeed_Hosan_Resume_<Company>.docx` and `.pdf`.
-- If the user asks for Google Docs, create it there instead and export the PDF.
+Build the resume as HTML and render it straight to PDF with headless Chromium. Don't make a DOCX: converting it changes fonts and line breaks.
+
+1. Copy `assets/resume-template.html` (next to this file) to the working folder as `[file name].html`. Fill it with the selected content, repeating the `.entry`, `li`, and skills `p` blocks as needed. Keep the structure and classes; change `:root` values only for page size or to stay within the size limits.
+2. Page size: Letter by default; A4 if the job is in a country that uses A4 and the user hasn't said otherwise. For A4, set `--page-width: 210mm`, `--page-height: 297mm`, and `@page { size: 210mm 297mm; }`.
+3. Render and fit:
+
+   ```bash
+   node scripts/render.mjs [file name].html [file name].pdf --fit
+   ```
+
+   For 2 pages add `--max-pages 2`. `--fit` starts from Classic Pure spacing and adjusts section spacing, then line height, then body size (up to 10.5 pt) so the content fills 96–99.5% of the last page. It writes the values back into the HTML and prints a JSON report. The script loads the bundled fonts itself, so the HTML can live in any folder. It needs Playwright (`npm i -D playwright && npx playwright install chromium`); it falls back to a system Chrome.
+4. Act on the report and re-run until `status` is `ok` and `singleWordLines` is empty:
+   - `overflow` → cut the lowest-ranked bullet or skill item.
+   - `underfill` → add the next most relevant bullet (master, then reserve) or a skills line. Never pad with filler.
+   - `singleWordLines` → reword those lines (shorter or longer) so the last line has at least two words.
+   - `fonts` must show `IBM Plex Sans`. Anything else means the bundled fonts didn't load; check that `assets/fonts/` exists and re-run.
+5. File name: `Saeed_Hosan_Resume_<Company>.pdf`. Keep the HTML next to it so later edits re-render the same way.
+
+If there is no shell or Node.js, write the HTML file with the `@font-face` URLs pointing at `assets/fonts/`, and tell the user to print it to PDF from Chrome (Save as PDF, margins None, background graphics on).
 
 ## Step 10 — Quality checks (do all before delivering)
 
-1. **1 page:** check the PDF page count (e.g. `pdfinfo`). If over, cut the lowest-ranked bullet or skill item and rebuild. Never go below 10 pt body or 0.5 in margins to fit.
-2. **ATS parse:** extract PDF text (e.g. `pdftotext -layout`). Confirm reading order is correct, headings are present, links work, and no characters are garbled.
+1. **Layout:** the render report shows the target page count, `status: ok`, `fonts: ["IBM Plex Sans"]`, and no `singleWordLines`. Never go below 10 pt body or change margins to fit.
+2. **ATS parse:** extract the PDF text (e.g. `pdftotext -layout`, or read the PDF). Confirm reading order is correct, headings are present, links work, and no characters are garbled.
 3. **Keyword coverage:** every covered `must` keyword appears in the extracted text. Any covered keyword left out → revise.
 4. **Tone scan:** search the text for every banned word and em dash. Fix any hit.
 5. **Truth check:** every bullet maps to a master or reserve line. Remove anything that doesn't, and any "Verify before use" item the user hasn't confirmed.
@@ -122,7 +142,7 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 
 ## Output
 
-Deliver the PDF and DOCX, then only this:
+Deliver the PDF, then only this:
 
 ```md
 ## [Company] — [Job title]
@@ -141,6 +161,6 @@ Then ask: "Log this in the job tracker?" If yes, run `/job-tracker add` with thi
 ## Rules
 
 - Never fabricate experience, metrics, or keywords.
-- Never exceed 1 page.
+- Never exceed the page limit (1 by default, 2 only when asked) or leave the last page visibly underfilled.
 - Never deliver without running all Step 10 checks.
 - Keep chat output to the format above. No long explanations.
