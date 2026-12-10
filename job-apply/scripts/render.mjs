@@ -20,7 +20,7 @@
 // Needs Playwright: `npm i -D playwright && npx playwright install chromium`
 // (or a global install). Falls back to a system Chrome if Playwright's browser is missing.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -36,6 +36,13 @@ if (!htmlArg || !pdfArg) {
 }
 const htmlPath = resolve(htmlArg);
 const fontsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "fonts");
+
+// Copy the fonts next to the HTML so it looks the same when opened in a browser for editing.
+try {
+  const dest = join(dirname(htmlPath), "fonts");
+  mkdirSync(dest, { recursive: true });
+  for (const f of readdirSync(fontsDir)) if (f.endsWith(".woff2") && !existsSync(join(dest, f))) copyFileSync(join(fontsDir, f), join(dest, f));
+} catch {}
 const pdfPath = resolve(pdfArg);
 
 async function loadChromium() {

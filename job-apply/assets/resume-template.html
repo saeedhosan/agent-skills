@@ -71,6 +71,20 @@
   /* Bullets: 3pt round dot, text indented 9pt */
   ul { list-style: none; }
   li { position: relative; padding-left: 9pt; }
+  /* Screen only: page preview and edit toolbar. Never printed. */
+  @media screen {
+    html { background: #e5e5e5; }
+    body { padding: 56px 0 40px; }
+    .page { background: #fff; margin: 0 auto; min-height: var(--page-height);
+            padding: var(--margin-top) var(--margin-x) var(--margin-bottom);
+            box-shadow: 0 1px 6px rgba(0,0,0,.2); }
+    .page:focus { outline: none; }
+    .page li:hover, .page p:hover, .page .row:hover { background: #fffbe6; }
+    .toolbar { position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; gap: 8px; align-items: center;
+               justify-content: center; padding: 10px; background: #222; color: #fff; font: 13px/1.2 Arial, sans-serif; }
+    .toolbar button { font: inherit; padding: 5px 12px; border: 0; border-radius: 4px; cursor: pointer; }
+  }
+  @media print { .toolbar { display: none !important; } }
   li::before {
     content: ""; position: absolute; left: 1.5pt; top: calc(var(--body) * var(--line) / 2 - 1.5pt);
     width: 3pt; height: 3pt; border-radius: 50%; background: #000;
@@ -78,7 +92,13 @@
 </style>
 </head>
 <body>
-<div class="page">
+<div class="toolbar">
+  <span>Click any text to edit.</span>
+  <button type="button" onclick="window.print()">Save as PDF</button>
+  <button type="button" onclick="saveHtml()">Download HTML</button>
+  <span>In the print dialog: Destination "Save as PDF", Margins "Default", Headers and footers off.</span>
+</div>
+<div class="page" contenteditable="true" spellcheck="false">
 
   <header>
     <h1>{Name}</h1>
@@ -139,5 +159,18 @@
   </section>
 
 </div>
+<script>
+  // Download the edited resume as HTML (same file name) so it can be re-rendered later.
+  function saveHtml() {
+    const doc = document.documentElement.cloneNode(true);
+    const html = "<!DOCTYPE html>\n" + doc.outerHTML;
+    const name = (location.pathname.split("/").pop() || "resume.html");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+</script>
 </body>
 </html>
