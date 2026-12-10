@@ -127,7 +127,7 @@ Build the resume as HTML and render it straight to PDF with headless Chromium. D
    - `underfill` → add the next most relevant bullet (master, then reserve) or a skills line. Never pad with filler.
    - `singleWordLines` → reword those lines (shorter or longer) so the last line has at least two words.
    - `fonts` must show `IBM Plex Sans`. Anything else means the bundled fonts didn't load; check that `assets/fonts/` exists and re-run.
-5. File name: `Saeed_Hosan_Resume_<Company>.pdf`. Keep the HTML next to it so later edits re-render the same way.
+5. File name: `Saeed_Hosan_<Job_Title>_Resume.pdf`. Keep the HTML next to it so later edits re-render the same way.
 
 If there is no shell or Node.js, write the HTML file with the `@font-face` URLs pointing at `assets/fonts/`, and tell the user to print it to PDF from Chrome (Save as PDF, margins None, background graphics on).
 
