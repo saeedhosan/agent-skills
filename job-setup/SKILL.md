@@ -20,10 +20,44 @@ Personalize the installed job skills with the user's data. Skills are installed 
 
 - Installed skills sit next to this one: `../job-apply/`, `../job-match/`, and so on.
 - The user's data is saved once in this skill's `user/` folder, so it can be re-applied after updates:
-  - `user/profile.yaml` — answers (from `templates/profile.yaml`)
-  - `user/master-resume.md`, `user/resume-bullets.md` — resume facts (from `templates/`)
-  - `user/target-companies.md` — company boards (from `templates/`)
+  - `user/profile.yaml` — answers, in the format below
+  - `user/master-resume.md`, `user/resume-bullets.md` — resume facts, same structure as job-apply's `references/` files
+  - `user/target-companies.md` — company boards, same structure as job-search's `references/target-companies.md`
   - `user/resumes/[profile].md` — optional resume versions for job-match
+
+`user/profile.yaml` format:
+
+```yaml
+name: ""
+email: ""
+phone: ""            # optional
+city: ""
+country: ""
+timezone: ""         # e.g. UTC+6
+linkedin: ""
+github: ""
+portfolio: ""        # optional
+search:
+  roles: []
+  keywords: []
+  seniority: [Mid-level, Senior]
+  employment: full-time
+  work_modes: [Remote]
+  remote_regions: [Worldwide]
+  onsite_cities: []
+  local_boards: []
+  no_degree: true
+  exclude: [agencies, freelance, contract, part-time, internship]
+resume:
+  file_name: "{Name}_Resume_{Company}"
+  profiles: []       # optional, e.g. [backend, full_stack]
+tracker:
+  sheet_id: ""
+  tab: Sheet1
+  resumes_folder: "" # optional Drive folder ID
+  date_format: "Mon D, YYYY"
+  follow_up: {first_after_days: 7, next_after_days: 7, max_follow_ups: 2, ghosted_after_days: 30}
+```
 
 ## Skills
 
@@ -52,7 +86,7 @@ Edit only the installed copies listed below. Show a short summary of the files t
 
 **job-apply**
 - `references/master-resume.md` ← `user/master-resume.md`
-- `references/resume-bullets.md` ← `user/resume-bullets.md` (or the empty template)
+- `references/resume-bullets.md` ← `user/resume-bullets.md` (or headings only)
 - `SKILL.md`: the header line `location (…)` → `[city], [country] · [work mode]`; the file names line → the user's pattern.
 
 **job-match**
@@ -62,7 +96,7 @@ Edit only the installed copies listed below. Show a short summary of the files t
 
 **job-search**
 - `## Configuration` block → user's roles, keywords, seniority, locations, employment, exclusions, and tracker sheet.
-- `references/target-companies.md` ← `user/target-companies.md` (or the empty template).
+- `references/target-companies.md` ← `user/target-companies.md` (or headings only).
 - Local board and eligibility lines: replace the example country, city, timezone, and boards with the user's.
 
 **job-tracker**
