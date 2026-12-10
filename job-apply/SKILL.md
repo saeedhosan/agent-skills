@@ -14,6 +14,7 @@ Turn the master resume into a 1-page resume tailored to one job. It must score a
 - `/job-apply [job URL]`
 - `/job-apply [pasted job description]`
 - `/job-apply` or `/job-apply tab` — use the job open in the current browser tab
+- `/job-apply editable` — make the latest generated resume editable in the browser (see Editing)
 
 ## Source of truth
 
@@ -129,18 +130,18 @@ Build the resume as HTML and render it straight to PDF with headless Chromium. D
    - `fonts` must show `IBM Plex Sans`. Anything else means the bundled fonts didn't load; check that `assets/fonts/` exists and re-run.
 5. File name: `Saeed_Hosan_<Job_Title>_Resume.pdf`. Keep the HTML next to it so later edits re-render the same way.
 
-If there is no shell or Node.js, write the HTML file, copy `assets/fonts/` next to it as `fonts/`, and tell the user to open it in Chrome and click **Save as PDF** in the toolbar (see Editing).
+If there is no shell or Node.js, write the HTML file, copy `assets/fonts/` next to it as `fonts/`, and tell the user to open it in Chrome and print it (Destination "Save as PDF", Margins "Default", Headers and footers off).
 
 ## Editing
 
 The HTML next to the PDF is the editable source. Never edit the PDF.
 
 - **User asks for a change** ("reword the second Bright bullet", "add Kubernetes"): edit the HTML, keep every claim true to the master and reserve files (Step 3 rules apply to new skills), re-run `render.mjs --fit`, fix what the report flags, and deliver the new PDF.
-- **User edits it themselves:** tell them once:
-  1. Open the `.html` file in Chrome. Click any text to edit it.
-  2. Click **Save as PDF** in the toolbar. In the print dialog: Destination "Save as PDF", Margins "Default", Headers and footers off.
-  3. Click **Download HTML** to keep the edited source. Replace the old `.html` with it so later edits start from the new version.
-- Browser edits skip the layout checks. If the user changed more than a few words, offer to re-run `render.mjs --fit` on the downloaded HTML.
+- **`/job-apply editable`:** only on this command, never by default.
+  1. Take the latest resume generated in this session; if none, the newest `*_Resume.html` in the working folder. Name it in one line.
+  2. Insert the contents of `assets/editable.html` right before `</body>` (skip if a `.toolbar` is already there). Make sure `fonts/` sits next to the HTML (`render.mjs` copies it; otherwise copy `assets/fonts/`).
+  3. Tell the user: open the `.html` in Chrome and click any text to edit; click **Save as PDF** (Destination "Save as PDF", Margins "Default", Headers and footers off); click **Download HTML** to keep the edited source and replace the old `.html` with it.
+  4. Browser edits skip the layout checks. If the user changed more than a few words, offer to re-run `render.mjs --fit` on the downloaded HTML.
 
 ## Step 10 — Quality checks (do all before delivering)
 
