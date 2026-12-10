@@ -16,48 +16,11 @@ Personalize the installed job skills with the user's data. Skills are installed 
 - `/job-setup status` — one line per skill: version, personalized or not
 - `/job-setup` with no argument — same as `status`, then offer `setup` for anything not personalized
 
-## Where things live
+## How it works
 
-- Installed skills sit next to this one: `../job-apply/`, `../job-match/`, and so on.
-- The user's data is saved once in this skill's `user/` folder, so it can be re-applied after updates:
-  - `user/profile.yaml` — answers, in the format below
-  - `user/master-resume.md`, `user/resume-bullets.md` — resume facts, same structure as job-apply's `references/` files
-  - `user/target-companies.md` — company boards, same structure as job-search's `references/target-companies.md`
-  - `user/resumes/[profile].md` — optional resume versions for job-match
-
-`user/profile.yaml` format:
-
-```yaml
-name: ""
-email: ""
-phone: ""            # optional
-city: ""
-country: ""
-timezone: ""         # e.g. UTC+6
-linkedin: ""
-github: ""
-portfolio: ""        # optional
-search:
-  roles: []
-  keywords: []
-  seniority: [Mid-level, Senior]
-  employment: full-time
-  work_modes: [Remote]
-  remote_regions: [Worldwide]
-  onsite_cities: []
-  local_boards: []
-  no_degree: true
-  exclude: [agencies, freelance, contract, part-time, internship]
-resume:
-  file_name: "{Name}_Resume_{Company}"
-  profiles: []       # optional, e.g. [backend, full_stack]
-tracker:
-  sheet_id: ""
-  tab: Sheet1
-  resumes_folder: "" # optional Drive folder ID
-  date_format: "Mon D, YYYY"
-  follow_up: {first_after_days: 7, next_after_days: 7, max_follow_ups: 2, ghosted_after_days: 30}
-```
+- Each job skill is independent and keeps its own data in its own files: `references/`, `resumes/`, and its `## Configuration` block. Installed skills sit next to this one: `../job-apply/`, `../job-match/`, and so on.
+- `setup` writes the user's data straight into those files. Nothing is stored in job-setup.
+- When several skills need the same answer (name, location, tracker sheet), ask once and write it to each.
 
 ## Skills
 
@@ -70,33 +33,31 @@ skills: [job-apply, job-match, job-search, job-tracker, job-outreach, job-interv
 
 ### 1. Collect
 
-Ask only what the target skills need. Ask 3–4 questions at a time, use a multiple-choice question tool when available, and show defaults. If the user already has the data (a file, folder, or link), read it instead of asking.
+Ask only what the target skills need. Ask 3–4 questions at a time, use a multiple-choice question tool when available, and show the skill's current values as defaults. If the user already has the data (a file, folder, or link), read it instead of asking. If another installed skill is already personalized, reuse its values (e.g. the master resume, sheet ID) instead of asking again.
 
 - **Profile** (all skills): name, email, phone, city, country, timezone, LinkedIn, GitHub, portfolio.
 - **Search** (job-search, job-match): roles, keywords, seniority, work modes, remote regions they can work for, onsite cities, local job boards, degree rule, exclusions.
-- **Resume** (job-apply, job-match, job-outreach, job-search): build `user/master-resume.md` from the user's resume, section by section, confirming each. Ask for missing numbers on strong bullets; never invent them. Ask which skills they don't have; list them under "Not experienced". Older tailored resumes (optional) → new facts into `user/resume-bullets.md`, conflicts under "Verify before use". Ask the output file name pattern.
+- **Resume** (job-apply, job-match, job-outreach, job-search): build the master resume from the user's resume, in the structure of job-apply's `references/master-resume.md`, section by section, confirming each. Ask for missing numbers on strong bullets; never invent them. Ask which skills they don't have; list them under "Not experienced". Older tailored resumes (optional) → new facts as reserve bullets, conflicts under "Verify before use". Ask the output file name pattern.
 - **Tracker** (job-tracker, job-search, job-outreach): Google Sheet link (or offer to create "Job Tracker" with the job-tracker columns and Status dropdown), tab, resumes Drive folder (optional), follow-up defaults.
 - **Companies** (job-search, optional): names or careers URLs. For each, try the Ashby, Lever, and Greenhouse endpoints with the likely slug; else use the careers URL as `page`; else `unconfirmed`. Never write a slug that didn't respond.
-
-Save everything in `user/` before applying.
 
 ### 2. Apply
 
 Edit only the installed copies listed below. Show a short summary of the files to change, get one yes, then write.
 
 **job-apply**
-- `references/master-resume.md` ← `user/master-resume.md`
-- `references/resume-bullets.md` ← `user/resume-bullets.md` (or headings only)
+- `references/master-resume.md` ← the master resume
+- `references/resume-bullets.md` ← the reserve bullets (or headings only)
 - `SKILL.md`: the header line `location (…)` → `[city], [country] · [work mode]`; the file names line → the user's pattern.
 
 **job-match**
 - `## Configuration` block: `resume.profiles` → the user's versions in `resumes/` (or one `default` profile using a copy of the master resume); remove `fallback` links; `candidate` → user's location, timezone, employment, work modes, degree rule, exclusions.
-- `resumes/` ← `user/resumes/` (delete the shipped example resumes).
+- `resumes/` ← the user's resume versions (delete the shipped example resumes).
 - Location Rule, Eligibility, and All Mode lines: replace the example country, timezone, and regions with the user's.
 
 **job-search**
 - `## Configuration` block → user's roles, keywords, seniority, locations, employment, exclusions, and tracker sheet.
-- `references/target-companies.md` ← `user/target-companies.md` (or headings only).
+- `references/target-companies.md` ← the user's companies (or headings only).
 - Local board and eligibility lines: replace the example country, city, timezone, and boards with the user's.
 
 **job-tracker**
@@ -116,12 +77,12 @@ End with the files changed and a first command to try: `/job-search`.
 ## update [skill]
 
 1. Read `metadata.version` from each installed job skill's frontmatter (frontmatter only).
-2. Read the same field from `https://raw.githubusercontent.com/saeedhosan/agent-skills/main/[skill]/SKILL.md`.
-3. List outdated skills as `[skill] 1.0.0 → 1.1.0` with `npx skills add saeedhosan/agent-skills -s [skill]`. Run it if the user says yes and a shell is available. Updating job-setup itself: copy `user/` aside first and put it back after.
-4. Re-run **Apply** for every updated skill using the saved `user/` data, with no questions. If the new version has a setting the saved data lacks, ask for it.
-5. Report what was updated and re-applied.
-
-If neither copy has `metadata.version`, treat the skill as up to date.
+2. Read the same field from `https://raw.githubusercontent.com/saeedhosan/agent-skills/main/[skill]/SKILL.md`. If neither copy has a version, treat the skill as up to date.
+3. List outdated skills as `[skill] 1.0.0 → 1.1.0` with `npx skills add saeedhosan/agent-skills -s [skill]`. Continue only if the user says yes.
+4. For each outdated skill that is personalized: copy its personalized files (`references/`, `resumes/`) aside and note its `## Configuration` values and the lines changed by **Apply**.
+5. Run the update command (or show it if there is no shell).
+6. Re-apply the saved files and values with no questions. If the new version adds a setting, ask for it.
+7. Report what was updated and re-applied.
 
 ## status
 
@@ -135,5 +96,5 @@ Then the single most important fix, if any.
 
 - Edit installed skill copies only, never the repo.
 - Never invent resume facts, metrics, or company slugs.
-- Never delete the user's files in `user/`.
+- Never delete the user's personalized files; when replacing them, show what changes first.
 - Keep messages short: a few questions or a short summary at a time.
