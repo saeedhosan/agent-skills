@@ -1,8 +1,8 @@
 ---
 name: job-search
-description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker, and hand picks to /job-apply. Use when the user runs /job-search or asks to find jobs.
+description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Job Search
@@ -35,7 +35,7 @@ exclude:
   - WordPress-focused, Shopify-theme, crypto trading
   - degree required
   - titles: Staff, Principal, Lead, Manager, Director, Data, ML, iOS, Android, DevOps-only, QA
-resume: ../job-apply/references/master-resume.md
+resume: references/master-resume.md   # own copy, next to this file
 tracker:
   sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
   tab: Sheet1
@@ -119,10 +119,10 @@ Sources: [source (count), ...] · Skipped: [source — reason]
    - Link: [URL] (via [source])
 ```
 
-After the list, ask: "Which ones should I run /job-apply on, or save to the tracker?"
+After the list, ask: "Which ones should I save to the tracker?" If a `/job-apply` skill is installed, also offer to run it.
 
-- `apply [numbers]` → run `/job-apply` on each, one at a time.
-- `save [numbers]` → run `/job-tracker add` with Status `saved`.
+- `save [numbers]` → append one row per job to the tracker sheet configured above (match columns by header name: Company, Role, Status `saved`, Job Link, Gaps). Ask before writing.
+- `apply [numbers]` → only if a `/job-apply` skill is installed: run it on each, one at a time. Otherwise list the links.
 
 If nothing passes, say exactly: `No open, eligible matches found for this search.` and list which sources were checked.
 
