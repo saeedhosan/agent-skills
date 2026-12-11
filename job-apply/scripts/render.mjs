@@ -13,14 +13,14 @@
 //             overflow (cut content) or underfill (add content).
 //
 // Prints a JSON report:
-//   pages, fill (last page, %), status (ok | overflow | underfill),
-//   singleWordLines (lines ending on one leftover word), line, gap, fonts (actually rendered),
+//   pages, fill (last page, %), status (ok | too-wide | overflow | underfill),
+//   singleWordLines (lines ending on one leftover word), tooWide (lines wider than the page), line, gap, fonts (actually rendered),
 //   hint (what to change when status is not ok).
 //
 // Needs Playwright: `npm i -D playwright && npx playwright install chromium`
 // (or a global install). Falls back to a system Chrome if Playwright's browser is missing.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -36,6 +36,13 @@ if (!htmlArg || !pdfArg) {
 }
 const htmlPath = resolve(htmlArg);
 const fontsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "assets", "fonts");
+
+// Copy the fonts next to the HTML so it looks the same when opened in a browser for editing.
+try {
+  const dest = join(dirname(htmlPath), "fonts");
+  mkdirSync(dest, { recursive: true });
+  for (const f of readdirSync(fontsDir)) if (f.endsWith(".woff2") && !existsSync(join(dest, f))) copyFileSync(join(fontsDir, f), join(dest, f));
+} catch {}
 const pdfPath = resolve(pdfArg);
 
 async function loadChromium() {
@@ -102,7 +109,15 @@ const measure = () => {
     const lastWords = words.filter((x) => x.top >= last - 3);
     if (lastWords.length === 1) single.push(`${el.textContent.trim().slice(0, 60)}… → "${lastWords[0].w}"`);
   }
-  return { pages, fill: lastFill, single };
+  // Anything wider than the page makes Chrome shrink the whole PDF to fit.
+  const wide = [];
+  const limit = pageEl.clientWidth;
+  for (const el of pageEl.querySelectorAll("header *, .row, .row > span, p, li, .link")) {
+    if (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > pageEl.getBoundingClientRect().left + limit + 1)
+      wide.push(el.textContent.trim().slice(0, 60));
+  }
+  if (document.documentElement.scrollWidth > limit + 1 && !wide.length) wide.push("(page content wider than the page)");
+  return { pages, fill: lastFill, single, wide: [...new Set(wide)] };
 };
 
 const chromium = await loadChromium();
@@ -203,9 +218,11 @@ await browser.close();
 const pdfText = readFileSync(pdfPath, "latin1");
 const pdfPages = (pdfText.match(/\/Type\s*\/Page(?!s)/g) || []).length || m.pages;
 
-const status = pdfPages > maxPages ? "overflow"
+const status = m.wide.length ? "too-wide"
+  : pdfPages > maxPages ? "overflow"
   : pdfPages === maxPages && m.fill < (maxPages > 1 ? 0.5 : 0.96) ? "underfill" : "ok";
-const hint = status === "overflow" ? "Cut the lowest-ranked bullet or skill item, then re-run with --fit."
+const hint = status === "too-wide" ? "Shorten the listed lines (e.g. use a shorter link label); the PDF would be shrunk to fit."
+  : status === "overflow" ? "Cut the lowest-ranked bullet or skill item, then re-run with --fit."
   : status === "underfill" ? "Add one relevant bullet (master or reserve) or a skills line, then re-run with --fit."
   : m.single.length ? "Reword the listed lines so the last line has two or more words, then re-run."
   : "";
@@ -216,6 +233,7 @@ console.log(JSON.stringify({
   fill: Math.round(m.fill * 1000) / 10,
   status,
   singleWordLines: m.single,
+  tooWide: m.wide,
   body, line, gap,
   fonts,
   hint,
