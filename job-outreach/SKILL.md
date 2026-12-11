@@ -2,7 +2,7 @@
 name: job-outreach
 description: Find the right person for a job (hiring manager, recruiter, or team engineer) and draft short, impact-first outreach (LinkedIn note, email, optional cover letter) from the user's resume. Use when the user runs /job-outreach or asks to reach out, contact a recruiter, or write a cover letter for a specific job.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Job Outreach
@@ -18,9 +18,9 @@ Get a human to look at the application. Find one or two right people, write shor
 
 ## Sources
 
-- Facts about the user: `../job-apply/references/master-resume.md`, then `../job-apply/references/resume-bullets.md` (skip its "Verify before use" items unless confirmed). If neither file can be read, ask for the resume.
-- If `/job-apply` ran for this job in the session, reuse its keyword map and the bullets it chose.
-- Tracker: the Google Sheet configured in the `job-tracker` skill (sheet `1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw`, tab `Sheet1`).
+- Facts about the user: `references/master-resume.md`, then `references/resume-bullets.md` (both next to this file; skip "Verify before use" items unless confirmed). If neither file can be read, ask for the resume.
+- If a tailored resume for this job was made earlier in the session, reuse the bullets it chose.
+- Tracker: Google Sheet `1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw`, tab `Sheet1`. Match columns by header name in row 1.
 
 ## Step 1 — Get the job
 
@@ -80,7 +80,7 @@ Never use personal phone numbers or home addresses, even if found.
 
 - Lead with impact, not a stack list. At most 3 technologies per message.
 - No "I hope this finds you well", "just checking in", "I'm passionate about", "I'd be a great fit", or "I came across your profile".
-- No em dashes, no flattery, no AI phrasing (see the banned list in `../job-apply/SKILL.md`, Step 7).
+- No em dashes, no flattery, no AI phrasing Banned: spearheaded, leveraged, utilized, robust, seamless, cutting-edge, innovative, passionate, results-driven, dynamic, synergy, delve, landscape, pivotal, meticulous, holistic, empower, elevate, foster, "in today's fast-paced", "proven track record", "responsible for", "helped to".
 - Use the contact's first name. Match the company's language (English unless the posting is in another language).
 - Every claim must come from the resume sources. Never invent metrics or shared connections.
 
@@ -91,9 +91,9 @@ After the user sends a message (they confirm), ask: "Log this in the tracker?" I
 - HR Email: the contact's email, or name + LinkedIn URL.
 - Last contact: today, in `Mon D, YYYY` format.
 - Notes / Next Steps: append `Outreach: [name, title] via [channel], [date]`.
-- If the job isn't in the tracker, run `/job-tracker add` first.
+- If the job isn't in the tracker, append a new row first: Company, Role, Status `applied` or `saved` (ask which), Job Link.
 
-Follow the job-tracker rules: show the change, get a yes, never delete or overwrite without asking.
+Show the change, get a yes, and never delete or overwrite a cell without asking.
 
 ## Output
 
