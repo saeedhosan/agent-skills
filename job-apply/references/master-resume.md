@@ -16,13 +16,15 @@ Source of truth for `/job-apply`. Every claim in a tailored resume must trace to
 - Full-Stack Engineer | PHP, Laravel, Node.js, React
 - Backend Engineer | PHP, Laravel, Node.js
 - Software Engineer | SaaS, AI & Backend Systems
+- [job title] | [Job core skills matches]
 
 ## Summary facts
 
 - 5+ years building SaaS, e-commerce, and multi-tenant applications
-- Strengths: authentication and authorization, tenant data isolation, asynchronous processing, database performance
+- Strengths: authentication and authorization, tenant data isolation, asynchronous processing, database performance, external integration, production troubleshooting
 - Integrates AI workflows (OpenAI Realtime, LLMs, voice AI)
-- Owns features from design through production; works directly with CTOs, stakeholders, and clients
+- Owns features from design through production.
+- Works directly with CTOs, stakeholders, and clients
 - Has mentored junior developers
 
 ## Skills inventory
@@ -82,7 +84,6 @@ Stack: Laravel 13, PHP 8.4, React, TypeScript, PostgreSQL, Docker. Links: github
 ### Open source
 
 - Published Composer packages `saeedhosan/laravel-tenancy` and `saeedhosan/laravel-useful`.
-- Maintains github.com/saeedhosan/agent-skills, a collection of AI agent skills.
 
 ## Education & Certifications
 
@@ -91,4 +92,4 @@ Stack: Laravel 13, PHP 8.4, React, TypeScript, PostgreSQL, Docker. Links: github
 
 ## Not experienced (never claim)
 
-- Terraform / CDK, crypto transactions, MobX
+- Terraform / CDK, crypto transactions, MobX, Rust, C, C++
