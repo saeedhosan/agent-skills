@@ -1,6 +1,8 @@
 ---
 name: job-outreach
 description: Find the right person for a job (hiring manager, recruiter, or team engineer) and draft short, impact-first outreach (LinkedIn note, email, optional cover letter) from the user's resume. Use when the user runs /job-outreach or asks to reach out, contact a recruiter, or write a cover letter for a specific job.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Outreach

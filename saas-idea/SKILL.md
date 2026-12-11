@@ -1,6 +1,8 @@
 ---
 name: saas-idea
 description: "SaaS Idea Finder — discover, validate, and shape a profitable SaaS idea for a solo developer. Guides a short discovery interview, generates realistic ideas, validates demand and competition with real research, checks technical feasibility, estimates monetization, and outputs a ready-to-build SaaS brief."
+metadata:
+  version: "1.0.0"
 ---
 
 # SaaS Idea Finder
