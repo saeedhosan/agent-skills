@@ -1,6 +1,8 @@
 ---
 name: job-match
 description: Match one job (URL, pasted job description, or current browser tab) against the user's resume with a minimal verdict, or triage a whole job list with `all` into an apply/skip table.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Match

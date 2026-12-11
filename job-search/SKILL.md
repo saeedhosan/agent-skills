@@ -1,6 +1,8 @@
 ---
 name: job-search
 description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker, and hand picks to /job-apply. Use when the user runs /job-search or asks to find jobs.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Search

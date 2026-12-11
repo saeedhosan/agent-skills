@@ -1,6 +1,8 @@
 ---
 name: job-tracker
 description: Track job applications in the user's Google Sheets job tracker. Add jobs, update status, list and draft follow-ups, sync replies from Gmail, and show stats. Use when the user runs /job-tracker or asks to log, update, or review job applications.
+metadata:
+  version: "1.0.0"
 ---
 
 # Job Tracker

@@ -1,6 +1,8 @@
 ---
 name: owasp
 description: Perform an OWASP security assessment across the application, APIs, database layer, internal services, and deployment surface. Use for security audits. Append "deep" for an extra-thorough assessment with attacker mindset.
+metadata:
+  version: "1.0.0"
 ---
 
 Run an OWASP security sweep across the entire application, all APIs, database interactions, authentication and authorization flows, internal services, file handling, secrets management, configuration, infrastructure touchpoints, CI/CD pipelines, and external integrations until the true security posture is fully understood.
