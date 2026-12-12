@@ -61,6 +61,13 @@ candidate:
 - Tab: use the preferred browser (built-in browser first, then Claude in Chrome). Read the active tab's page text. If the tab is a job list rather than one posting, ask which job.
 - Pasted text: use as-is.
 
+## Step 2b — Check the tracker
+
+- Run `/job-tracker check` with the company, job title, and link from the job text.
+- `Same job` found → stop. Output only the `Already applied` block below, then ask: skip, follow up instead, or match anyway.
+- `Same company, other job` → continue, and add the `Tracker` line to the output.
+- Tracker unreachable → continue, and write `Tracker: not checked` in the output.
+
 ## Step 3 — Load the resume
 
 - Read only the selected profile's `file` (relative to this skill folder). Do not read the other profile.
@@ -105,7 +112,18 @@ Verdict: [Apply / Apply after tailoring / Skip] — [X of Y must-haves]
   - Posted: [YYYY-MM-DD / Not stated]
 - Matches: [covered must-haves, comma-separated]
 - Gaps: [missing or partial must-haves, comma-separated]
+- Tracker: [Row N, Role, Status, Applied at — or "No earlier applications"]
 - Link: [job URL, or "Pasted" / current tab URL]
+```
+
+When Step 2b finds the same job, use this instead:
+
+```md
+## [Company] — [Job title]
+
+Already applied
+  - Row [N]: [Role], [Status], applied [date]
+  - Link on file: [Job Link]
 ```
 
 ## All Mode
@@ -124,6 +142,8 @@ Only for `/job-match all`. Triages job cards from a list; does not change single
 - Use only what each card shows. Link is `Not stated` when the card has none.
 - Remove duplicates (same link, or same company + title).
 - Do not open individual postings and do not load the resume.
+- Run `/job-tracker check` once for the whole list (read the sheet once, then match every card).
+- Any card the check marks `Same job` gets Skip with Reason `Already applied (row N)`.
 
 ### A3 — Verdict per card
 

@@ -37,7 +37,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-match`  | Job Match            | Match a job URL, pasted description, or browser tab to your resume |
 | `/job-match all` | Job Match (list)  | Triage a job list (tab, list URL, or pasted) into apply/skip  |
 | `/job-apply` | Job Apply            | Tailor a 1-page, ATS-optimized resume to a job posting        |
-| `/job-tracker` | Job Tracker        | Log applications, update status, draft follow-ups, sync Gmail |
+| `/job-tracker` | Job Tracker        | Log applications, check duplicates, update status, draft follow-ups, sync Gmail |
 | `/job-outreach` | Job Outreach     | Find the hiring contact and draft short, impact-first outreach |
 | `/job-setup`  | Job Setup          | Personalize, check, and update the job skills with your data  |
 | `/job-search` | Job Search         | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
