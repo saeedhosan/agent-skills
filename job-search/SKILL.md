@@ -144,10 +144,9 @@ Sources: [source (count), ...] · Skipped: [source — reason]
    - ⚠ [flag, only when Pipeline step 10 applies]
 ```
 
-After the list, ask: "Which ones should I save to the tracker?" If a `/job-apply` skill is installed, also offer to run it.
+After the list, ask: "Which ones should I save to the tracker?"
 
 - `save [numbers]` → append one row per job to the tracker sheet configured above (match columns by header name: Company, Role, Status `saved`, Job Link, Gaps). Ask before writing.
-- `apply [numbers]` → only if a `/job-apply` skill is installed: run it on each, one at a time. Otherwise list the links.
 
 If nothing passes, say exactly: `No open, eligible matches found for this search.` and list which sources were checked.
 
