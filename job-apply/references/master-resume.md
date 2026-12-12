@@ -57,7 +57,7 @@ US-based cybersecurity SaaS company.
 
 ### Full-Stack Developer (Contract), Etihadsouq — May 2024 – Oct 2024 | Remote (UAE)
 
-- Increased orders by over 30% within 3 months of launch by building an end-to-end e-commerce platform (Next.js storefront + Laravel backend).
+- Contributed to a 30% increase in monthly product sales while building an end-to-end e-commerce platform (Next.js storefront + Laravel backend), with estimated volume growing from ~770 to ~1,000 products per month.
 - Integrated UAE payment methods Tabby, Tamara, and Cash on Delivery, with webhook handling, payment verification, and failure recovery.
 - Fixed a production order/payment state mismatch by correcting session-based order tracking, webhook handling, and database transactions.
 - Prevented duplicate product SKUs and sped up catalog search with attribute-based SKU generation, unique constraints, and indexed filtering.
