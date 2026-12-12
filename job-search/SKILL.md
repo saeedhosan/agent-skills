@@ -2,7 +2,7 @@
 name: job-search
 description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Job Search
@@ -16,6 +16,8 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 - `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `bdjobs`, `hn`, `yc`
 - `/job-search companies` — only the boards in `references/target-companies.md`
 - `/job-search more` — next batch, skipping everything already shown this session
+- `/job-search history` — show counts from the history file (seen, shown, skipped, by month) and stop
+- `/job-search fresh` — ignore the history file for this run (still writes to it)
 
 ## Configuration
 
@@ -39,6 +41,9 @@ resume: references/master-resume.md   # own copy, next to this file
 tracker:
   sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
   tab: Sheet1
+history:
+  file: history/seen.jsonl   # local only, git-ignored, next to this file
+  repost_after_days: 30
 ```
 
 Command arguments override these for one run only.
@@ -91,7 +96,9 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 1. **Collect:** gather company, title, location text, employment type, posted date, salary (if published), and link from each source.
 2. **Clean links:** strip tracking parameters. LinkedIn → `https://www.linkedin.com/jobs/view/[id]/`.
 3. **Dedupe:** merge the same job across sources (same company + similar title). Keep the employer or ATS link when one exists, otherwise the board link.
-4. **Skip known jobs:** read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
+4. **Skip known jobs:**
+   - Tracker: read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
+   - History: read the history file (see **History**). Skip any job whose `link` matches, or whose `company` + `role` match, an entry with `status` `shown`, `skipped`, or `expired` — unless `fresh` was passed. Note how many were skipped.
 5. **Filter:** apply `employment`, `posted_within_days`, `seniority`, and `exclude`. A missing posted date is allowed but listed last.
 6. **Eligibility (Location Rule):**
    - `Confirmed`: worldwide, Asia, APAC, or Bangladesh named, or Dhaka onsite.
@@ -101,6 +108,23 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 7. **Fit:** read the resume file. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered.
 8. **Verify open:** before showing a job, open its link (or the ATS/single-job endpoint) and confirm it still accepts applications. Drop closed or unreachable postings.
 9. **Rank:** `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `max_results`.
+10. **Flags:** add a `⚠` line to a shown job when:
+    - its company + role is in history with `first_seen` more than `repost_after_days` ago (a link match was already skipped in step 4, so this catches the same job re-listed under a new link): `⚠ First seen [YYYY-MM-DD], possibly reposted`.
+    - it has no posted date: `⚠ No posted date`.
+    Flags never drop a job.
+11. **Record:** append every job that reached step 4 to the history file: `shown` for jobs in the output, `skipped` for jobs dropped by filters, eligibility, or fit (with a short `reason`), `expired` for jobs that failed the open check. Don't record jobs skipped as already known.
+
+## History
+
+A local log of every job the skill has looked at, so later runs don't show or re-check the same jobs.
+
+- Path: `history.file`, relative to this skill folder. Create the `history/` folder if it is missing. It is listed in the repo's `.gitignore` and never committed.
+- Format: JSON Lines, one object per job, appended only:
+  `{"company": "", "role": "", "link": "", "source": "", "first_seen": "YYYY-MM-DD", "status": "shown|skipped|expired", "reason": ""}`
+- Links are the cleaned links from Pipeline step 2. Compare company and role case-insensitively, ignoring punctuation and legal suffixes (Inc, Ltd, GmbH).
+- When a job is already in the file, keep its first `first_seen`; append a new line only if its status changes.
+- If the file can't be read or written (read-only skill folder, cloud session), run the search without it and add `History: unavailable` to the counts line. Never fail the search because of history.
+- Never put resume content, salaries, or personal data in this file.
 
 ## Output
 
@@ -109,7 +133,7 @@ Use this format. Nothing else before it.
 ```md
 ## Job Search — [roles] · [locations]
 
-[N] found · [N] after filters · [N] already in tracker · [N] shown
+[N] found · [N] after filters · [N] already in tracker · [N] seen before · [N] shown
 Sources: [source (count), ...] · Skipped: [source — reason]
 
 1. **[Company] — [Job title]**
@@ -117,12 +141,12 @@ Sources: [source (count), ...] · Skipped: [source — reason]
    - Fit: [X of Y] must-haves · Gaps: [missing must-haves or "None"]
    - Salary: [as published / Not stated] · Posted: [YYYY-MM-DD / Not stated]
    - Link: [URL] (via [source])
+   - ⚠ [flag, only when Pipeline step 10 applies]
 ```
 
-After the list, ask: "Which ones should I save to the tracker?" If a `/job-apply` skill is installed, also offer to run it.
+After the list, ask: "Which ones should I save to the tracker?"
 
 - `save [numbers]` → append one row per job to the tracker sheet configured above (match columns by header name: Company, Role, Status `saved`, Job Link, Gaps). Ask before writing.
-- `apply [numbers]` → only if a `/job-apply` skill is installed: run it on each, one at a time. Otherwise list the links.
 
 If nothing passes, say exactly: `No open, eligible matches found for this search.` and list which sources were checked.
 
