@@ -2,7 +2,7 @@
 name: job-search
 description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Job Search
@@ -105,9 +105,9 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
    - `Unclear`: remote with no region stated. Keep it.
    - `Not eligible`: the text explicitly limits applicants to regions that exclude Bangladesh (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out UTC+6). Drop it.
    - A location shown only in a job card header (e.g. `Poland (Remote)`) is not a restriction.
-7. **Fit:** read the resume file. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered.
+7. **Fit:** read the resume file. List the posting's must-haves and check each against explicit resume evidence. Keep a job only if at least half are covered. Verdict: `Apply` if all or all but one are covered; otherwise `Apply after tailoring`.
 8. **Verify open:** before showing a job, open its link (or the ATS/single-job endpoint) and confirm it still accepts applications. Drop closed or unreachable postings.
-9. **Rank:** `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `max_results`.
+9. **Rank:** `Apply` before `Apply after tailoring`, then `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `max_results`.
 10. **Flags:** add a `⚠` line to a shown job when:
     - its company + role is in history with `first_seen` more than `repost_after_days` ago (a link match was already skipped in step 4, so this catches the same job re-listed under a new link): `⚠ First seen [YYYY-MM-DD], possibly reposted`.
     - it has no posted date: `⚠ No posted date`.
@@ -137,8 +137,8 @@ Use this format. Nothing else before it.
 Sources: [source (count), ...] · Skipped: [source — reason]
 
 1. **[Company] — [Job title]**
+   - Verdict: [Apply / Apply after tailoring] — [X of Y] must-haves · Gaps: [missing must-haves or "None"]
    - Eligibility: [Confirmed / Unclear] — [region as stated]
-   - Fit: [X of Y] must-haves · Gaps: [missing must-haves or "None"]
    - Salary: [as published / Not stated] · Posted: [YYYY-MM-DD / Not stated]
    - Link: [URL] (via [source])
    - ⚠ [flag, only when Pipeline step 10 applies]
