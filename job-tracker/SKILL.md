@@ -1,6 +1,6 @@
 ---
 name: job-tracker
-description: Track job applications in the user's Google Sheets job tracker. Add jobs, update status, list and draft follow-ups, sync replies from Gmail, and show stats. Use when the user runs /job-tracker or asks to log, update, or review job applications.
+description: Track job applications in the user's Google Sheets job tracker. Add jobs, check for duplicates, update status, list and draft follow-ups, sync replies from Gmail, and show stats. Use when the user runs /job-tracker or asks to log, update, or review job applications, or when /job-match or /job-apply needs a duplicate check.
 metadata:
   version: "1.0.0"
 ---
@@ -11,6 +11,7 @@ Keep the user's Google Sheet job tracker accurate with as little typing as possi
 
 ## Usage
 
+- `/job-tracker check [company] [role] [job link]` — find earlier applications to the same company or job (called by `/job-match` and `/job-apply`)
 - `/job-tracker add [job URL | pasted job | tab]` — log a new application
 - `/job-tracker update [company or row] [status / note]` — change a row
 - `/job-tracker follow-ups` — list due follow-ups with drafted messages
@@ -69,11 +70,30 @@ The sheet has a dropdown with exactly these values. Never write any other status
 
 Existing rows use mixed formats (`October 18, 2026`, `Nov 7 2026`, `Dec 9`). When a date has no year, use the current year unless that puts it in the future, then use the previous year. Write every new or changed date as `date_format`.
 
+## check
+
+Read-only duplicate check. `/job-match` and `/job-apply` run it before they analyze or tailor anything; `add` runs it at step 3.
+
+1. Input: company, role, and job link from the caller's job text.
+2. Read the whole sheet and map columns by header name.
+3. Match a row when any of these is true:
+   - Company matches, ignoring case, spaces, punctuation, and suffixes (Inc, LLC, Ltd, Limited, GmbH, PLC)
+   - Job Link matches after stripping tracking parameters and trailing slashes
+   - The link appears anywhere in the row (Notes, other link columns)
+4. Classify each matched row:
+   - `Same job` — same link, or the same or near-identical title (ignore word order, "Full stack" vs "Fullstack", and parentheses), unless the seniority differs (Senior vs not, I vs II)
+   - `Same company, other job` — everything else
+5. Report one line per matched row: row number, Role, Status, Applied at, Job Link, and the class. Never write to the sheet.
+6. Tell the caller what to do:
+   - No match → `No earlier applications` and continue.
+   - `Same job` → stop. Ask the user: skip, follow up on the existing row instead, or apply anyway. A job posted on several boards (LinkedIn, Lever, company site) is still the same job.
+   - `Same company, other job` → show the rows and continue, so the user can mention the other application if useful.
+
 ## add
 
 1. Get the job text: WebFetch the URL; if blocked or empty (LinkedIn, JS-heavy ATS), read it in the browser. For `tab`, read the active tab. For pasted text, use it as-is.
 2. Extract Company, Role, Location (work mode + region as stated; `Remote - missing` if remote with no region), and the cleanest Job Link (strip tracking parameters; LinkedIn → `https://www.linkedin.com/jobs/view/<id>/`).
-3. Duplicate check: same Job Link, or same Company + Role. If found, show the existing row and ask whether to update it instead.
+3. Duplicate check: run `check`. If it finds the `Same job`, show that row and ask whether to update it instead (append the new link and date to Notes / Next Steps) rather than adding a row.
 4. Fill from `/job-apply` if it ran in this session: Match Score %, Gaps (`Missing` list), Resume Version. Upload the tailored PDF to `resumes_folder` (a subfolder named after the company if one exists) and use its Drive link.
 5. Defaults: Status `applied`, Applied at today, Last contact today. Empty fields get `-`.
 6. Show the row as a short bullet list and ask for confirmation, then append it after the last row with data.

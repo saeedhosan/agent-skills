@@ -34,6 +34,14 @@ Turn the master resume into a 1-page resume tailored to one job. It must score a
 - Tab: read the active browser tab's text.
 - Pasted: use as-is.
 - Extract: company, exact job title, seniority, must-have skills, nice-to-have skills, responsibilities, domain, and the business problems the role solves.
+- `.` or no argument right after `/job-match` → use the job from that match.
+
+## Step 1b — Check the tracker
+
+- Run `/job-tracker check` with the company, job title, and link. Skip this if `/job-match` already ran the check for this job in this session.
+- `Same job` found → stop before Step 2. Show the row and ask: skip, follow up instead, or tailor anyway.
+- `Same company, other job` → continue, and mention the other row under `Changes` in the output.
+- Tracker unreachable → continue, and say so in the output.
 
 ## Step 2 — ATS keyword map
 
@@ -169,7 +177,7 @@ Deliver the PDF, then only this:
 - Ask: [any metric or fact needed to strengthen a bullet, or omit this line]
 ```
 
-Then ask: "Log this in the job tracker?" If yes, run `/job-tracker add` with this job, passing the ATS match as Match Score %, the Missing list as Gaps, and the PDF for Resume Version.
+Then ask: "Log this in the job tracker?" If yes, run `/job-tracker add` (which updates the existing row if the check found the same job) with this job, passing the ATS match as Match Score %, the Missing list as Gaps, and the PDF for Resume Version.
 
 ## Rules
 
