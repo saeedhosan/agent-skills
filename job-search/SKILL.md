@@ -2,7 +2,7 @@
 name: job-search
 description: Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Job Search
@@ -16,8 +16,8 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 - `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `bdjobs`, `hn`, `yc`
 - `/job-search companies` — only the boards in `references/target-companies.md`
 - `/job-search more` — next batch, skipping everything already shown this session
-- `/job-search history` — show counts from the history file (seen, shown, skipped, by month) and stop
-- `/job-search fresh` — ignore the history file for this run (still writes to it)
+- `/job-search history` — show counts from the history store (seen, shown, skipped, by month) and stop
+- `/job-search fresh` — ignore the history store for this run (still writes to it)
 
 ## Configuration
 
@@ -43,6 +43,7 @@ tracker:
   tab: Sheet1
 history:
   file: history/seen.jsonl   # local only, git-ignored, next to this file
+  sheet_tab: Search history  # fallback, in the tracker sheet above
   repost_after_days: 30
 ```
 
@@ -119,15 +120,20 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 
 ## History
 
-A local log of every job the skill has looked at, so later runs don't show or re-check the same jobs.
+A log of every job the skill has looked at, so later runs don't show or re-check the same jobs.
 
-- Path: `history.file`, relative to this skill folder. Create the `history/` folder if it is missing. It is listed in the repo's `.gitignore` and never committed.
+- Store: pick one per run, before Pipeline step 4.
+  - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in the repo's `.gitignore` and never committed.
+  - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it in every other case: cloud or app sessions, a synced or read-only skill folder (for example under `~/.claude/skills/synced/`), or any read or write error on the local file.
+- Sheet tab layout: row 1 headers `company`, `role`, `link`, `source`, `first_seen`, `status`, `reason`, one job per row. If the tab is missing, create it with those headers (adding this tab is allowed; never touch the tracker tab's columns). Read the whole tab once per run; append all new rows in one write at the end of the run.
+- Name the store used in the counts line: `History: local`, `History: sheet`, or `History: unavailable`.
 - Format: JSON Lines, one object per job, appended only:
   `{"company": "", "role": "", "link": "", "source": "", "first_seen": "YYYY-MM-DD", "status": "shown|skipped|expired", "reason": ""}`
 - Links are the cleaned links from Pipeline step 2. Compare company and role case-insensitively, ignoring punctuation and legal suffixes (Inc, Ltd, GmbH).
 - When a job is already in the file, keep its first `first_seen`; append a new line only if its status changes.
-- If the file can't be read or written (read-only skill folder, cloud session), run the search without it and add `History: unavailable` to the counts line. Never fail the search because of history.
-- Never put resume content, salaries, or personal data in this file.
+- In the sheet, the same rules apply: keep the first `first_seen`; add a row only for a new job or a changed status.
+- If neither the local file nor the sheet can be read or written, run the search without history and add `History: unavailable` to the counts line. Never fail the search because of history.
+- Never put resume content, salaries, or personal data in the history file or tab.
 
 ## Output
 
