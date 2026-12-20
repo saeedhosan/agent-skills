@@ -2,7 +2,7 @@
 name: job-search
 description: "Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs."
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Job Search
@@ -127,11 +127,15 @@ A log of every job the skill has looked at, so later runs don't show or re-check
   - Shared file: `history.shared_file`. Use it whenever that path exists and can be written (Claude projects mount the shared folder at `/mnt/project-files/`; on a network mount, write the path with a trailing slash on the folder and never search the whole folder). It is CSV with header `link,company,role,source,first_seen,status,reason`, one job per line, `link` first, fields quoted when they contain a comma.
   - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in the repo's `.gitignore` and never committed.
   - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it only when neither file can be used (for example a synced or read-only skill folder under `~/.claude/skills/synced/` with no shared folder). When a file store is in use, don't read or write this tab; it stays as a backup of older entries.
-- Reading a file store (shared or local) costs tokens, so never read it whole:
-  - Check each candidate with `grep -F -i -m1` on its cleaned link, or on a distinctive part of it (the LinkedIn job id, the ATS posting id). Run one grep per batch with several `-e` patterns where you can.
-  - For the company + role check, `grep -i -F` the company name and read only the matching lines.
-  - For `/job-search history`, count with `grep -c`, `cut` and `sort | uniq -c`; don't print the file.
-- Writing a file store: append all new lines in one write at the end of the run (`cat >> file <<'EOF'` or equivalent). Never rewrite or reorder the file, and never delete lines. Re-read the last few lines with `tail` about ten seconds later to confirm the write landed.
+- For the shared file, always use `scripts/history.py` in this skill's folder (Python 3 standard library; give its full path). `$FILE` below is `history.shared_file`. It reads the file itself, so the store never enters the context:
+  - Check: after Pipeline step 3, send every candidate in one call, one per line as `link<TAB>company<TAB>role`:
+    `python3 scripts/history.py check "$FILE" --repost-days 30 <<'EOF'` … `EOF`
+    It prints one line per job in the same order: `NEW`, `SEEN` (skip it) or `REPOST` (same company + role under a new link, first seen more than `repost_after_days` ago: keep it with the Pipeline step 10 flag). It matches links after removing tracking params (LinkedIn by job id, `gh_jid` and similar kept), then company + role ignoring legal suffixes, punctuation and seniority words.
+  - Add: at the end of the run, one call with every job that reached step 4, one per line as `link<TAB>company<TAB>role<TAB>source<TAB>status<TAB>reason`:
+    `python3 scripts/history.py add "$FILE" <<'EOF'` … `EOF`
+    It stamps today's date, skips a job already logged with the same status, appends in one write and checks the write. Keep tabs out of the fields.
+  - Stats: `python3 scripts/history.py stats "$FILE"` for `/job-search history`.
+  - If Python isn't available, fall back to `grep -F -i -m1` on the link or job id per candidate and append CSV lines with `cat >>`. Never read the file whole, and never rewrite, reorder or delete its lines.
 - Still check the tracker (`tracker.tab`) for jobs already applied to or saved, as in Pipeline step 4; the history store does not replace it.
 - Sheet tab layout: row 1 headers `company`, `role`, `link`, `source`, `first_seen`, `status`, `reason`, one job per row. If the tab is missing, create it with those headers (adding this tab is allowed; never touch the tracker tab's columns). Read the whole tab once per run; append all new rows in one write at the end of the run.
 - Name the store used in the counts line: `History: shared`, `History: local`, `History: sheet`, or `History: unavailable`.
