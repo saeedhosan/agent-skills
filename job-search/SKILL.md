@@ -2,7 +2,7 @@
 name: job-search
 description: "Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs."
 metadata:
-  version: "1.7.0"
+  version: "2.0.0"
 ---
 
 # Job Search
@@ -18,6 +18,7 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 - `/job-search more` — next batch, skipping everything already shown this session
 - `/job-search history` — show counts from the history store (seen, shown, skipped, by month) and stop
 - `/job-search fresh` — ignore the history store for this run (still writes to it)
+- `/job-search wide` — scan every Ashby, Greenhouse and Lever board in `scan.boards_file` (about 3 minutes) and refresh the active-boards list; run it about once a week
 - `/job-search sync-history` — two-way sync of the history files (shared and local) with one script call, then stop. Add `sheet` to include the backup sheet tab. See **Sync**.
 
 ## Configuration
@@ -25,19 +26,22 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 ```yaml
 roles: [Backend Engineer, Full-Stack Engineer, Software Engineer, PHP Developer, Laravel Developer, Node.js Engineer]
 keywords: [Laravel, PHP, Node.js, TypeScript, React]
+title_include: [backend, back-end, back end, full stack, full-stack, fullstack, software engineer, software developer, php, laravel, node, typescript, api engineer, platform engineer, product engineer, web developer, web engineer]
 seniority: [Mid-level, Senior]
 locations:
-  remote: [Worldwide, Asia, APAC, Bangladesh]
+  remote: [Worldwide, Anywhere, Global, Asia, APAC, South Asia, Bangladesh]
   onsite: [Dhaka]
-employment: full-time
+  timezone_utc_offset: 6
+employment: [full-time]
 posted_within_days: 14
 max_results: 5
+experience_years: 5
 exclude:
-  - agencies, staffing, outsourcing
-  - freelance, contract, part-time, internship
-  - WordPress-focused, Shopify-theme, crypto trading
-  - degree required
-  - titles: Staff, Principal, Lead, Manager, Director, Data, ML, iOS, Android, DevOps-only, QA
+  titles: [Frontend, Front-end, Front End, Staff, Principal, Lead, Manager, Director, Head, VP, Architect, Data, ML, Machine Learning, AI Research, iOS, Android, Mobile, React Native, DevOps, SRE, Site Reliability, QA, Test, Intern, Junior, Embedded, Firmware, Security, Salesforce, SAP, .NET, C#, Rust]
+  employment: [freelance, contract, contractor, part-time, part time, internship, temporary, temp]
+  keywords: [WordPress, Shopify theme, crypto trading]
+  companies: [agency, staffing, outsourcing, recruitment, recruiting, talent solutions]
+  degree_required: true
 resume: references/master-resume.md   # own copy, next to this file
 tracker:
   sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
@@ -47,9 +51,33 @@ history:
   file: history/seen.jsonl   # local only, git-ignored, next to this file
   sheet_tab: Search history  # last-resort fallback and old backup, in the tracker sheet above
   repost_after_days: 30
+scan:
+  feeds: [himalayas, remoteok, jobicy, remotive, wwr]
+  boards_file: data/boards.tsv            # Ashby/Greenhouse/Lever boards (career-ops registry, CC BY 4.0)
+  active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
+  concurrency: 24
+  timeout_seconds: 20
 ```
 
 Command arguments override these for one run only.
+
+## Scripts first (zero-token)
+
+Sources 1 and 2 below run in code. Never fetch them by hand when Python 3 is available:
+
+```bash
+python3 <skill>/scripts/scan.py                 # feeds + target and active boards (~1 min)
+python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~13k boards (~3 min)
+```
+
+- Settings come from the `## Configuration` block above (roles, `title_include`, `exclude`, `locations`, `employment`, `posted_within_days`, `max_results`, `experience_years`, `scan`). Edit the config, not the scripts.
+- It fetches in parallel, cleans links, drops excluded titles, old, contract and region-locked jobs, skips jobs in history (and in the tracker when given `--tracker-dump`), scores the rest against the resume with `match.py`, logs scored jobs to history, and prints one ranked line per job. Full records of every ranked job go to `/tmp/job-search/candidates.jsonl`.
+- For the tracker check, save a `get_values` result of the tracker tab's Company, Role and Job Link columns to a temp JSON file and pass `--tracker-dump FILE`; don't print it.
+- Treat the script's verdict and must-have count as a first pass. Before showing a job, read its description from `candidates.jsonl` (only that job's line, with `grep -F` on the link) to confirm eligibility, must-haves and gaps. `⚠ region` and `⚠ years` flags need a look; `Check manually` means too few known skills were found to score.
+- `python3 <skill>/scripts/match.py --url URL` scores one Ashby, Lever or Greenhouse job; `match.py < jd.txt` scores pasted text.
+- `/job-search more` → run the scan again; jobs already shown are now in history, so the next ranked jobs come up.
+- Run browser sources (3) and web search (4) after the script, by hand, as before.
+- If Python isn't available or the script fails, use the manual steps below.
 
 ## Sources
 
