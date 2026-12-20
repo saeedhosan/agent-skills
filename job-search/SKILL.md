@@ -98,6 +98,7 @@ python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~13k boa
 - `/job-search more` → run the scan again; jobs already shown are now in history, so the next ranked jobs come up.
 - A normal `/job-search` is two passes: first the script (all feeds, including LinkedIn guest search and HN, plus the boards); then the browser, only for the portals on the script's `browser next:` line (`browser_portals` plus any feed that failed). For each, follow **Portal fallback** and run `--import`, then merge the ranked results.
 - If Python isn't available or the script fails, use the manual steps below.
+- After changing the config or the scripts, run the tests in `tests/README.md` (offline in about a second; `JOB_SEARCH_LIVE=1` for a live end-to-end check).
 
 ### Portal fallback
 

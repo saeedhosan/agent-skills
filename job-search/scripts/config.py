@@ -79,7 +79,8 @@ def mini_yaml(text):
 
 def load(skill_md=None):
     skill_md = skill_md or os.path.join(SKILL_DIR, "SKILL.md")
-    text = open(skill_md, encoding="utf-8").read()
+    with open(skill_md, encoding="utf-8") as f:
+        text = f.read()
     m = re.search(r"## Configuration.*?```ya?ml\n(.*?)```", text, re.S)
     if not m:
         raise SystemExit(f"no ## Configuration yaml block in {skill_md}")

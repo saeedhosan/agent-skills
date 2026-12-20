@@ -118,7 +118,8 @@ _RESUME = {}
 def resume_profile(resume_path):
     if resume_path in _RESUME:
         return _RESUME[resume_path]
-    text = open(resume_path, encoding="utf-8").read()
+    with open(resume_path, encoding="utf-8") as f:
+        text = f.read()
     never_txt = ""
     m = re.search(r"^##\s*Not experienced.*?$(.*?)(?=^## |\Z)", text, re.S | re.M | re.I)
     if m:
