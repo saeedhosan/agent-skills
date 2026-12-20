@@ -18,7 +18,7 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 - `/job-search more` — next batch, skipping everything already shown this session
 - `/job-search history` — show counts from the history store (seen, shown, skipped, by month) and stop
 - `/job-search fresh` — ignore the history store for this run (still writes to it)
-- `/job-search sync-history` — two-way sync of every history store it can reach (shared file, local file, sheet tab), then stop. See **Sync**.
+- `/job-search sync-history` — two-way sync of the history files (shared and local) with one script call, then stop. Add `sheet` to include the backup sheet tab. See **Sync**.
 
 ## Configuration
 
@@ -150,17 +150,12 @@ A log of every job the skill has looked at, so later runs don't show or re-check
 
 ## Sync
 
-`/job-search sync-history` makes every reachable store hold the same jobs. It is append-only: nothing is edited, reordered or deleted anywhere.
+`/job-search sync-history` makes the file stores hold the same jobs with one script call and no file content in the context. It is append-only: nothing is edited, reordered or deleted.
 
-1. List the stores you can reach: `history.shared_file` (if it exists or its folder does), `history.file` (only from a writable local checkout), and the sheet tab (only if the Google Sheets tools are available).
-2. Sheet: read the tab once with `get_values` on `'<sheet_tab>'!A1:G` and save the raw JSON result to a temp file, for example `/tmp/history-sheet.json`. Don't summarize or print it.
-3. Run one command with every store:
-   `python3 scripts/history.py sync "<shared_file>" "<local file>" --sheet-dump /tmp/history-sheet.json --sheet-out /tmp/history-sheet-add.json`
-   Leave out any store you can't reach. Each file store gets the jobs it is missing, in its own format (CSV or JSON Lines), with the oldest `first_seen` kept.
-4. If the script reports rows for the sheet, append the contents of `--sheet-out` to the tab with `append_values` in one call (`valueInputOption: RAW`). The rows are already in the tab's column order. Never touch the tracker tab.
-5. Reply with the script's summary lines only, for example: `shared +3 · local +120 · sheet +5 · 330 unique`.
-
-Reading the sheet costs tokens, so run sync when switching between computer and cloud or about once a week, not on every search.
+- Default: run one command with every file store you can reach (leave out the local file unless you run from a writable local checkout):
+  `python3 scripts/history.py sync "<history.shared_file>" "<history.file>"`
+  Reply with the script's summary lines only, for example `shared +3 · local +120 · 330 unique`.
+- The sheet tab is a frozen backup and is not synced by default. Only if the user asks for `/job-search sync-history sheet`: read the tab once with `get_values` (`'<sheet_tab>'!A1:G`), save the raw JSON to `/tmp/history-sheet.json` without printing it, add `--sheet-dump /tmp/history-sheet.json --sheet-out /tmp/history-sheet-add.json` to the command, then append the `--sheet-out` rows to the tab with one `append_values` call (`valueInputOption: RAW`). Never touch the tracker tab. This costs tokens because the whole tab is read.
 
 ## Output
 
