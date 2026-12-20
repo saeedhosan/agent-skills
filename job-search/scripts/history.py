@@ -20,10 +20,18 @@ Usage:
       same status. Prints "added N, skipped M".
   history.py stats FILE
       Prints totals by status, source and month.
+  history.py sync STORE [STORE ...] [--sheet-dump IN.json --sheet-out OUT.json]
+      Two-way, append-only sync. Every store gets the jobs it is missing
+      (same job + same status counts as present). STORE is a .csv or .jsonl
+      file; a missing one is created. For the Google Sheet tab, save the
+      get_values result to IN.json; the rows the sheet is missing are written
+      to OUT.json as a JSON list of rows in the sheet's column order, ready
+      for append_values. Prints one summary line per store.
 
 Standard library only. Never rewrites or reorders existing lines.
 """
 import csv
+import json
 import datetime as dt
 import io
 import os
@@ -81,7 +89,53 @@ def load(path):
     if not os.path.exists(path):
         return []
     with open(path, newline="", encoding="utf-8") as f:
+        if path.endswith(".jsonl"):
+            return [json.loads(l) for l in f if l.strip()]
+        if path.endswith(".json"):  # Google Sheets get_values dump
+            data = json.load(f)
+            values = data.get("values", []) if isinstance(data, dict) else data
+            if not values:
+                return []
+            head = [h.strip().lower() for h in values[0]]
+            return [dict(zip(head, (list(r) + [""] * len(head))[:len(head)])) for r in values[1:] if any(r)]
         return list(csv.DictReader(f))
+
+
+def sheet_header(path):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    values = data.get("values", []) if isinstance(data, dict) else data
+    return [h.strip().lower() for h in values[0]] if values else list(HEADER)
+
+
+def row_id(r):
+    k = link_key(r.get("link")) or company_role_key(r.get("company"), r.get("role"))
+    return (k, (r.get("status") or "").lower()) if k else None
+
+
+def append_rows(path, rows):
+    """Append dict rows to a .csv or .jsonl file in one write, then verify."""
+    if not rows:
+        return
+    before = len(load(path))
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    buf = io.StringIO()
+    if path.endswith(".jsonl"):
+        for r in rows:
+            buf.write(json.dumps({k: r.get(k, "") for k in HEADER}, ensure_ascii=False) + "\n")
+    else:
+        w = csv.writer(buf, lineterminator="\n")
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            w.writerow(HEADER)
+        w.writerows([[r.get(k, "") for k in HEADER] for r in rows])
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        f.write(buf.getvalue())
+        f.flush()
+        os.fsync(f.fileno())
+    if len(load(path)) < before + len(rows):
+        sys.exit(f"write check failed for {path}: re-run")
 
 
 def index(rows):
@@ -142,19 +196,7 @@ def cmd_add(path):
             continue
         seen.add(key)
         out.append([link, company, role, source, today, status, reason])
-    if out:
-        new_file = not os.path.exists(path) or os.path.getsize(path) == 0
-        buf = io.StringIO()
-        w = csv.writer(buf, lineterminator="\n")
-        if new_file:
-            w.writerow(HEADER)
-        w.writerows(out)
-        with open(path, "a", newline="", encoding="utf-8") as f:
-            f.write(buf.getvalue())
-            f.flush()
-            os.fsync(f.fileno())
-        if len(load(path)) < len(rows) + len(out):
-            sys.exit("write check failed: re-run add")
+    append_rows(path, [dict(zip(HEADER, r)) for r in out])
     print(f"added {len(out)}, skipped {skipped}")
 
 
@@ -168,13 +210,52 @@ def cmd_stats(path):
         print(f"{field}: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
 
 
+def cmd_sync(stores, dump, out):
+    loaded = {p: load(p) for p in stores}
+    if dump:
+        loaded[dump] = load(dump)
+    # Union in store order, oldest first_seen wins for the same job + status.
+    union = {}
+    for rows in loaded.values():
+        for r in rows:
+            rid = row_id(r)
+            if rid and (rid not in union or (r.get("first_seen") or "9") < (union[rid].get("first_seen") or "9")):
+                union[rid] = r
+    ordered = sorted(union.items(), key=lambda kv: kv[1].get("first_seen") or "")
+    for p, rows in loaded.items():
+        have = {row_id(r) for r in rows}
+        missing = [r for rid, r in ordered if rid not in have]
+        if p == dump:
+            head = sheet_header(dump)
+            with open(out, "w", encoding="utf-8") as f:
+                json.dump([[r.get(h, "") for h in head] for r in missing], f, ensure_ascii=False)
+            print(f"sheet: {len(rows)} rows, {len(missing)} to append -> {out}")
+        else:
+            append_rows(p, missing)
+            print(f"{p}: {len(rows)} rows, added {len(missing)}")
+    print(f"total unique {len(union)}")
+
+
+def opt(argv, name):
+    if name in argv:
+        i = argv.index(name)
+        val = argv[i + 1]
+        del argv[i:i + 2]
+        return val
+    return None
+
+
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ("check", "add", "stats"):
+    argv = list(argv)
+    repost = int(opt(argv, "--repost-days") or 30)
+    dump, out = opt(argv, "--sheet-dump"), opt(argv, "--sheet-out")
+    if len(argv) < 2 or argv[1] not in ("check", "add", "stats", "sync") or (argv[1] != "sync" and len(argv) < 3):
         sys.exit(__doc__)
+    if argv[1] == "sync":
+        if bool(dump) != bool(out) or (len(argv) < 3 and not dump):
+            sys.exit("sync needs at least one store; --sheet-dump and --sheet-out go together")
+        return cmd_sync(argv[2:], dump, out)
     cmd, path = argv[1], argv[2]
-    repost = 30
-    if "--repost-days" in argv:
-        repost = int(argv[argv.index("--repost-days") + 1])
     {"check": lambda: cmd_check(path, repost), "add": lambda: cmd_add(path), "stats": lambda: cmd_stats(path)}[cmd]()
 
 
