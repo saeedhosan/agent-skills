@@ -2,7 +2,7 @@
 name: job-setup
 description: Set up, check, and update the job skills (job-apply, job-match, job-search, job-tracker, job-outreach, job-interview) with the user's own data. Use when the user runs /job-setup or asks to configure, personalize, check, or update the job skills.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Job Setup
@@ -36,7 +36,7 @@ skills: [job-apply, job-match, job-search, job-tracker, job-outreach, job-interv
 Ask only what the target skills need. Ask 3–4 questions at a time, use a multiple-choice question tool when available, and show the skill's current values as defaults. If the user already has the data (a file, folder, or link), read it instead of asking. If another installed skill is already personalized, reuse its values (e.g. the master resume, sheet ID) instead of asking again.
 
 - **Profile** (all skills): name, email, phone, city, country, timezone, LinkedIn, GitHub, portfolio.
-- **Search** (job-search, job-match): roles, keywords, seniority, work modes, remote regions they can work for, onsite cities, local job boards, degree rule, exclusions.
+- **Search** (job-search, job-match): roles, keywords, seniority, years of experience, work modes, remote regions they can work for (as written on job posts, e.g. Worldwide, APAC, their country), onsite cities, timezone (UTC offset), employment types they accept, local job boards, degree rule, exclusions (title words, employment types, company types, keywords). Offer job-search's current `title_include` and `exclude` lists as defaults and let the user add or remove words.
 - **Resume** (job-apply, job-match, job-outreach, job-search): build the master resume from the user's resume, in the structure of job-apply's `references/master-resume.md`, section by section, confirming each. Ask for missing numbers on strong bullets; never invent them. Ask which skills they don't have; list them under "Not experienced". Older tailored resumes (optional) → new facts as reserve bullets, conflicts under "Verify before use". Ask the output file name pattern.
 - **Tracker** (job-tracker, job-search, job-outreach): Google Sheet link (or offer to create "Job Tracker" with the job-tracker columns and Status dropdown), tab, resumes Drive folder (optional), follow-up defaults.
 - **Companies** (job-search, optional): names or careers URLs. For each, try the Ashby, Lever, and Greenhouse endpoints with the likely slug; else use the careers URL as `page`; else `unconfirmed`. Never write a slug that didn't respond.
@@ -56,7 +56,8 @@ Edit only the installed copies listed below. Show a short summary of the files t
 - Location Rule, Eligibility, and All Mode lines: replace the example country, timezone, and regions with the user's.
 
 **job-search**
-- `## Configuration` block → user's roles, keywords, seniority, locations, employment, exclusions, and tracker sheet.
+- `## Configuration` block → `roles`, `keywords`, `seniority`, `experience_years`, `title_include` (title words that make a job relevant: built from the roles), `locations.remote` / `locations.onsite` / `locations.timezone_utc_offset`, `employment`, `exclude.titles` / `exclude.employment` / `exclude.companies` / `exclude.keywords` / `exclude.degree_required`, and the tracker sheet. In `scan`: keep `feeds`; set `browser_portals` (add a local board if the user has one), `browser_urls` (search URLs for those portals with the user's roles and region), and `linkedin_geo_ids` (LinkedIn region ids for where they can work; Worldwide 92000000, APAC 91000003). Keep `boards_file`; point `history.shared_file` and `scan.active_boards_file` at the user's shared folder, or remove them for a local-only setup.
+- Validate: run `python3 -m unittest discover -s ../job-search/tests` (the config test checks the block parses), then `python3 ../job-search/scripts/scan.py --no-log --limit 3` as a first run. Fix the config if either fails.
 - `references/target-companies.md` ← the user's companies (or headings only).
 - Local board and eligibility lines: replace the example country, city, timezone, and boards with the user's.
 

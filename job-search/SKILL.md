@@ -2,7 +2,7 @@
 name: job-search
 description: "Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs."
 metadata:
-  version: "1.7.0"
+  version: "2.0.0"
 ---
 
 # Job Search
@@ -13,11 +13,12 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 
 - `/job-search` — default roles and locations, all sources
 - `/job-search [role] [location]` — e.g. `/job-search laravel developer remote`
-- `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `bdjobs`, `hn`, `yc`
+- `/job-search [portal]` (or `source [portal]`) — one portal only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `hn`, `wellfound`, `yc`, `bdjobs`, `nextjobz`. Runs `scan.py --portal [portal]`; falls back to the browser when the script can't fetch it (see **Portal fallback**)
 - `/job-search companies` — only the boards in `references/target-companies.md`
 - `/job-search more` — next batch, skipping everything already shown this session
 - `/job-search history` — show counts from the history store (seen, shown, skipped, by month) and stop
 - `/job-search fresh` — ignore the history store for this run (still writes to it)
+- `/job-search wide` — scan every company board in `scan.boards_file` (Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Recruitee, Personio; about 6 minutes) and refresh the active-boards list; run it about once a week
 - `/job-search sync-history` — two-way sync of the history files (shared and local) with one script call, then stop. Add `sheet` to include the backup sheet tab. See **Sync**.
 
 ## Configuration
@@ -25,19 +26,22 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 ```yaml
 roles: [Backend Engineer, Full-Stack Engineer, Software Engineer, PHP Developer, Laravel Developer, Node.js Engineer]
 keywords: [Laravel, PHP, Node.js, TypeScript, React]
+title_include: [backend, back-end, back end, full stack, full-stack, fullstack, software engineer, software developer, php, laravel, node, typescript, api engineer, platform engineer, product engineer, web developer, web engineer]
 seniority: [Mid-level, Senior]
 locations:
-  remote: [Worldwide, Asia, APAC, Bangladesh]
+  remote: [Worldwide, Anywhere, Global, Asia, Asia Pacific, APAC, South Asia, Bangladesh]
   onsite: [Dhaka]
-employment: full-time
+  timezone_utc_offset: 6
+employment: [full-time]
 posted_within_days: 14
 max_results: 5
+experience_years: 5
 exclude:
-  - agencies, staffing, outsourcing
-  - freelance, contract, part-time, internship
-  - WordPress-focused, Shopify-theme, crypto trading
-  - degree required
-  - titles: Staff, Principal, Lead, Manager, Director, Data, ML, iOS, Android, DevOps-only, QA
+  titles: [Frontend, Front-end, Front End, Staff, Principal, Lead, Manager, Director, Head, VP, Architect, Data, ML, Machine Learning, AI Research, iOS, Android, Mobile, React Native, DevOps, SRE, Site Reliability, QA, Test, Intern, Junior, Embedded, Firmware, Security, Salesforce, SAP, .NET, C#, Rust]
+  employment: [freelance, contract, contractor, part-time, part time, internship, temporary, temp]
+  keywords: [WordPress, Shopify theme, crypto trading]
+  companies: [agency, staffing, outsourcing, recruitment, recruiting, talent solutions]
+  degree_required: true
 resume: references/master-resume.md   # own copy, next to this file
 tracker:
   sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
@@ -47,9 +51,67 @@ history:
   file: history/seen.jsonl   # local only, git-ignored, next to this file
   sheet_tab: Search history  # last-resort fallback and old backup, in the tracker sheet above
   repost_after_days: 30
+scan:
+  feeds: [himalayas, remoteok, jobicy, remotive, wwr, linkedin, hn]  # run by script
+  browser_portals: [wellfound, yc, bdjobs, nextjobz]                # no script source: browser after the scan
+  ats: [ashby, greenhouse, lever, workable, smartrecruiters, recruitee, personio]  # company-board ATS types to scan
+  boards_file: data/boards.tsv            # ~27k company boards on the ATS types above (career-ops registry, CC BY 4.0)
+  active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
+  concurrency: 24
+  timeout_seconds: 20
+  linkedin_geo_ids: [92000000, 91000003]  # LinkedIn guest search regions: Worldwide, APAC
+  browser_urls:                           # opened when a portal's script fetch fails (FALLBACK)
+    linkedin:
+      - https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
+      - https://www.linkedin.com/jobs/search/?keywords=full%20stack%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
+    wellfound:
+      - https://wellfound.com/role/r/backend-engineer
+      - https://wellfound.com/role/r/full-stack-engineer
+      - https://wellfound.com/role/r/software-engineer
+      - https://wellfound.com/role/r/php-developer
+    himalayas:
+      - https://himalayas.app/jobs/backend-engineer
+      - https://himalayas.app/jobs/full-stack-engineer
+    hn:
+      - https://news.ycombinator.com/submitted?id=whoishiring
+    yc:
+      - https://www.workatastartup.com/jobs?role=eng&remote=only
+    bdjobs:
+      - https://jobs.bdjobs.com/jobsearch.asp?txtsearch=laravel
+    nextjobz:
+      - https://nextjobz.com.bd
 ```
 
 Command arguments override these for one run only.
+
+## Scripts first (zero-token)
+
+Sources 1 and 2 below run in code. Never fetch them by hand when Python 3 is available:
+
+```bash
+python3 <skill>/scripts/scan.py                 # feeds + target and active boards (~1 min)
+python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~27k boards (~6 min)
+```
+
+- Settings come from the `## Configuration` block above (roles, `title_include`, `exclude`, `locations`, `employment`, `posted_within_days`, `max_results`, `experience_years`, `scan`). Edit the config, not the scripts.
+- It fetches in parallel, cleans links, drops excluded titles, old, contract and region-locked jobs, skips jobs in history (and in the tracker when given `--tracker-dump`), scores the rest against the resume with `match.py`, logs scored jobs to history, and prints one ranked line per job. Full records of every ranked job go to `/tmp/job-search/candidates.jsonl`.
+- For the tracker check, save a `get_values` result of the tracker tab's Company, Role and Job Link columns to a temp JSON file and pass `--tracker-dump FILE`; don't print it.
+- Treat the script's verdict and must-have count as a first pass. Before showing a job, read its description from `candidates.jsonl` (only that job's line, with `grep -F` on the link) to confirm eligibility, must-haves and gaps. `⚠ region` and `⚠ years` flags need a look; `Check manually` means too few known skills were found to score.
+- `python3 <skill>/scripts/match.py --url URL` scores one Ashby, Lever or Greenhouse job; `match.py < jd.txt` scores pasted text.
+- `/job-search more` → run the scan again; jobs already shown are now in history, so the next ranked jobs come up.
+- A normal `/job-search` is two passes: first the script (all feeds, including LinkedIn guest search and HN, plus the boards); then the browser, only for the portals on the script's `browser next:` line (`browser_portals` plus any feed that failed). For each, follow **Portal fallback** and run `--import`, then merge the ranked results.
+- If Python isn't available or the script fails, use the manual steps below.
+- After changing the config or the scripts, run the tests in `tests/README.md` (offline in about a second; `JOB_SEARCH_LIVE=1` for a live end-to-end check).
+
+### Portal fallback
+
+`scan.py --portal NAME` exits with code 3 and prints `FALLBACK browser` when the portal can't be fetched by script (network block, error, zero jobs) or has no script source (`wellfound`, `yc`, `bdjobs`). Then:
+
+1. Open the `open:` URLs it prints (from `scan.browser_urls`) in the browser (built-in browser first, the user's Chrome for signed-in sites like Wellfound and LinkedIn). Read the result list as text; don't open every job.
+2. Write one JSON line per job card to `/tmp/job-search/import.jsonl`: `{"company", "title", "location", "link", "posted": "YYYY-MM-DD", "employment", "salary"}`. Add `"description"` only for jobs you opened.
+   - Keep the export small: build the lines with JavaScript in the page (Wellfound: parse `__NEXT_DATA__`; Apollo `StartupResult` → `highlightedJobListings` → `JobListingSearchResult`, location from `acceptedRemoteLocationNames`), drop cards older than `posted_within_days` there, then put the lines into the page body and read them with one page-text call. Don't paste raw page text.
+3. Run `python3 <skill>/scripts/scan.py --import /tmp/job-search/import.jsonl --source NAME`. The same filters, history check, scoring, logging and ranked output apply.
+4. Open only the top ranked postings to confirm, as in **Scripts first**.
 
 ## Sources
 
@@ -126,7 +188,7 @@ A log of every job the skill has looked at, so later runs don't show or re-check
 
 - Store: pick one per run, before Pipeline step 4, in this order:
   - Shared file: `history.shared_file`. Use it whenever that path exists and can be written (Claude projects mount the shared folder at `/mnt/project-files/`; on a network mount, write the path with a trailing slash on the folder and never search the whole folder). It is CSV with header `link,company,role,source,first_seen,status,reason`, one job per line, `link` first, fields quoted when they contain a comma.
-  - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in the repo's `.gitignore` and never committed.
+  - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in this skill's `.gitignore` and never committed.
   - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it only when neither file can be used (for example a synced or read-only skill folder under `~/.claude/skills/synced/` with no shared folder). When a file store is in use, don't read or write this tab; it stays as a backup of older entries.
 - For the shared file, always use `scripts/history.py` in this skill's folder (Python 3 standard library; give its full path). `$FILE` below is `history.shared_file`. It reads the file itself, so the store never enters the context:
   - Check: after Pipeline step 3, send every candidate in one call, one per line as `link<TAB>company<TAB>role`:
