@@ -2,7 +2,7 @@
 name: job-search
 description: "Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs."
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Job Search
@@ -42,8 +42,9 @@ tracker:
   sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
   tab: Sheet1
 history:
+  shared_file: /mnt/project-files/job-search/search-history.csv  # first choice: project shared folder (works in cloud sessions)
   file: history/seen.jsonl   # local only, git-ignored, next to this file
-  sheet_tab: Search history  # fallback, in the tracker sheet above
+  sheet_tab: Search history  # last-resort fallback and old backup, in the tracker sheet above
   repost_after_days: 30
 ```
 
@@ -99,7 +100,7 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 3. **Dedupe:** merge the same job across sources (same company + similar title). Keep the employer or ATS link when one exists, otherwise the board link.
 4. **Skip known jobs:**
    - Tracker: read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
-   - History: read the history file (see **History**). Skip any job whose `link` matches, or whose `company` + `role` match, an entry with `status` `shown`, `skipped`, or `expired` — unless `fresh` was passed. Note how many were skipped.
+   - History: check the history store (see **History**) with a search per job, never by loading the whole store. Skip any job whose `link` matches, or whose `company` + `role` match, an entry with `status` `shown`, `skipped`, or `expired` — unless `fresh` was passed. Note how many were skipped.
 5. **Filter:** apply `employment`, `posted_within_days`, `seniority`, and `exclude`. A missing posted date is allowed but listed last.
 6. **Eligibility (Location Rule):**
    - `Confirmed`: worldwide, Asia, APAC, or Bangladesh named, or Dhaka onsite.
@@ -116,23 +117,30 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
     - its company + role is in history with `first_seen` more than `repost_after_days` ago (a link match was already skipped in step 4, so this catches the same job re-listed under a new link): `⚠ First seen [YYYY-MM-DD], possibly reposted`.
     - it has no posted date: `⚠ No posted date`.
     Flags never drop a job.
-11. **Record:** append every job that reached step 4 to the history file: `shown` for jobs in the output, `skipped` for jobs dropped by filters, eligibility, or fit (with a short `reason`), `expired` for jobs that failed the open check. Don't record jobs skipped as already known.
+11. **Record:** append every job that reached step 4 to the history store: `shown` for jobs in the output, `skipped` for jobs dropped by filters, eligibility, or fit (with a short `reason`), `expired` for jobs that failed the open check. Don't record jobs skipped as already known.
 
 ## History
 
 A log of every job the skill has looked at, so later runs don't show or re-check the same jobs.
 
-- Store: pick one per run, before Pipeline step 4.
+- Store: pick one per run, before Pipeline step 4, in this order:
+  - Shared file: `history.shared_file`. Use it whenever that path exists and can be written (Claude projects mount the shared folder at `/mnt/project-files/`; on a network mount, write the path with a trailing slash on the folder and never search the whole folder). It is CSV with header `link,company,role,source,first_seen,status,reason`, one job per line, `link` first, fields quoted when they contain a comma.
   - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in the repo's `.gitignore` and never committed.
-  - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it in every other case: cloud or app sessions, a synced or read-only skill folder (for example under `~/.claude/skills/synced/`), or any read or write error on the local file.
+  - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it only when neither file can be used (for example a synced or read-only skill folder under `~/.claude/skills/synced/` with no shared folder). When a file store is in use, don't read or write this tab; it stays as a backup of older entries.
+- Reading a file store (shared or local) costs tokens, so never read it whole:
+  - Check each candidate with `grep -F -i -m1` on its cleaned link, or on a distinctive part of it (the LinkedIn job id, the ATS posting id). Run one grep per batch with several `-e` patterns where you can.
+  - For the company + role check, `grep -i -F` the company name and read only the matching lines.
+  - For `/job-search history`, count with `grep -c`, `cut` and `sort | uniq -c`; don't print the file.
+- Writing a file store: append all new lines in one write at the end of the run (`cat >> file <<'EOF'` or equivalent). Never rewrite or reorder the file, and never delete lines. Re-read the last few lines with `tail` about ten seconds later to confirm the write landed.
+- Still check the tracker (`tracker.tab`) for jobs already applied to or saved, as in Pipeline step 4; the history store does not replace it.
 - Sheet tab layout: row 1 headers `company`, `role`, `link`, `source`, `first_seen`, `status`, `reason`, one job per row. If the tab is missing, create it with those headers (adding this tab is allowed; never touch the tracker tab's columns). Read the whole tab once per run; append all new rows in one write at the end of the run.
-- Name the store used in the counts line: `History: local`, `History: sheet`, or `History: unavailable`.
-- Format: JSON Lines, one object per job, appended only:
+- Name the store used in the counts line: `History: shared`, `History: local`, `History: sheet`, or `History: unavailable`.
+- Local file format: JSON Lines, one object per job, appended only:
   `{"company": "", "role": "", "link": "", "source": "", "first_seen": "YYYY-MM-DD", "status": "shown|skipped|expired", "reason": ""}`
 - Links are the cleaned links from Pipeline step 2. Compare company and role case-insensitively, ignoring punctuation and legal suffixes (Inc, Ltd, GmbH).
 - When a job is already in the file, keep its first `first_seen`; append a new line only if its status changes.
 - In the sheet, the same rules apply: keep the first `first_seen`; add a row only for a new job or a changed status.
-- If neither the local file nor the sheet can be read or written, run the search without history and add `History: unavailable` to the counts line. Never fail the search because of history.
+- If no store can be read or written, run the search without history and add `History: unavailable` to the counts line. Never fail the search because of history.
 - Never put resume content, salaries, or personal data in the history file or tab.
 
 ## Output
