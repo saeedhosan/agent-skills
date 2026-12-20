@@ -210,11 +210,20 @@ def feed_linkedin(cfg, t):
     out, seen = [], set()
     days = int(cfg.get("posted_within_days") or 14)
     tpr = "r604800" if days <= 7 else "r2592000"
-    for q in dict.fromkeys(config.as_list(cfg.get("roles"))):
+    geos = config.as_list((cfg.get("scan") or {}).get("linkedin_geo_ids")) or [None]
+    for q, geo in [(q, g) for q in dict.fromkeys(config.as_list(cfg.get("roles"))) for g in geos]:
         for start in (0, 25):
-            url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?" + urllib.parse.urlencode(
-                {"keywords": q, "f_WT": 2, "f_TPR": tpr, "f_JT": "F", "start": start})
-            body = get(url, t, as_json=False) or ""
+            params = {"keywords": q, "f_WT": 2, "f_TPR": tpr, "f_JT": "F", "start": start}
+            if geo:
+                params["geoId"] = geo
+            url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?" + urllib.parse.urlencode(params)
+            try:
+                body = get(url, t, as_json=False, retries=0) or ""
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and out:  # rate limited: keep what we have
+                    return out
+                raise
+            time.sleep(1.5)  # be gentle with the public endpoint
             cards = re.split(r"<li>", body)
             for c in cards:
                 m = re.search(r"jobPosting:(\d+)", c)

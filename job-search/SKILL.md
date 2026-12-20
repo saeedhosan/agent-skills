@@ -57,6 +57,7 @@ scan:
   active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
   concurrency: 24
   timeout_seconds: 20
+  linkedin_geo_ids: [92000000, 91000003]  # LinkedIn guest search regions: Worldwide, APAC
   browser_urls:                           # opened when a portal's script fetch fails (FALLBACK)
     linkedin:
       - https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
