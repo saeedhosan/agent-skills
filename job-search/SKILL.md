@@ -13,7 +13,7 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 
 - `/job-search` — default roles and locations, all sources
 - `/job-search [role] [location]` — e.g. `/job-search laravel developer remote`
-- `/job-search source [name]` — one source only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `wellfound`, `bdjobs`, `hn`, `yc`
+- `/job-search [portal]` (or `source [portal]`) — one portal only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `hn`, `wellfound`, `yc`, `bdjobs`. Runs `scan.py --portal [portal]`; falls back to the browser when the script can't fetch it (see **Portal fallback**)
 - `/job-search companies` — only the boards in `references/target-companies.md`
 - `/job-search more` — next batch, skipping everything already shown this session
 - `/job-search history` — show counts from the history store (seen, shown, skipped, by month) and stop
@@ -29,7 +29,7 @@ keywords: [Laravel, PHP, Node.js, TypeScript, React]
 title_include: [backend, back-end, back end, full stack, full-stack, fullstack, software engineer, software developer, php, laravel, node, typescript, api engineer, platform engineer, product engineer, web developer, web engineer]
 seniority: [Mid-level, Senior]
 locations:
-  remote: [Worldwide, Anywhere, Global, Asia, APAC, South Asia, Bangladesh]
+  remote: [Worldwide, Anywhere, Global, Asia, Asia Pacific, APAC, South Asia, Bangladesh]
   onsite: [Dhaka]
   timezone_utc_offset: 6
 employment: [full-time]
@@ -57,6 +57,24 @@ scan:
   active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
   concurrency: 24
   timeout_seconds: 20
+  browser_urls:                           # opened when a portal's script fetch fails (FALLBACK)
+    linkedin:
+      - https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
+      - https://www.linkedin.com/jobs/search/?keywords=full%20stack%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
+    wellfound:
+      - https://wellfound.com/role/r/backend-engineer
+      - https://wellfound.com/role/r/full-stack-engineer
+      - https://wellfound.com/role/r/software-engineer
+      - https://wellfound.com/role/r/php-developer
+    himalayas:
+      - https://himalayas.app/jobs/backend-engineer
+      - https://himalayas.app/jobs/full-stack-engineer
+    hn:
+      - https://news.ycombinator.com/submitted?id=whoishiring
+    yc:
+      - https://www.workatastartup.com/jobs?role=eng&remote=only
+    bdjobs:
+      - https://jobs.bdjobs.com/jobsearch.asp?txtsearch=laravel
 ```
 
 Command arguments override these for one run only.
@@ -78,6 +96,15 @@ python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~13k boa
 - `/job-search more` → run the scan again; jobs already shown are now in history, so the next ranked jobs come up.
 - Run browser sources (3) and web search (4) after the script, by hand, as before.
 - If Python isn't available or the script fails, use the manual steps below.
+
+### Portal fallback
+
+`scan.py --portal NAME` exits with code 3 and prints `FALLBACK browser` when the portal can't be fetched by script (network block, error, zero jobs) or has no script source (`wellfound`, `yc`, `bdjobs`). Then:
+
+1. Open the `open:` URLs it prints (from `scan.browser_urls`) in the browser (built-in browser first, the user's Chrome for signed-in sites like Wellfound and LinkedIn). Read the result list as text; don't open every job.
+2. Write one JSON line per job card to `/tmp/job-search/import.jsonl`: `{"company", "title", "location", "link", "posted": "YYYY-MM-DD", "employment", "salary"}`. Add `"description"` only for jobs you opened.
+3. Run `python3 <skill>/scripts/scan.py --import /tmp/job-search/import.jsonl --source NAME`. The same filters, history check, scoring, logging and ranked output apply.
+4. Open only the top ranked postings to confirm, as in **Scripts first**.
 
 ## Sources
 

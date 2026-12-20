@@ -18,6 +18,14 @@ Usage:
   --tracker-dump    Google Sheets get_values JSON of the tracker tab; jobs
                     already there are skipped
   --history FILE    use this history file instead of the configured one
+  --portal NAME     one portal only: himalayas, remoteok, jobicy, remotive,
+                    wwr, linkedin (public guest search), hn, ats, or a
+                    browser-only portal (wellfound, yc, bdjobs). If the script
+                    can't fetch it, prints "FALLBACK browser" with URLs to open
+                    and exits with code 3
+  --import FILE     skip fetching; run the same filters, history check and
+                    scoring on jobs collected in the browser (JSON lines)
+  --source NAME     source label for --import rows
   --no-log          don't write to the history file
   --fresh           ignore history when filtering (still logs)
   --out             where to write full candidate records (default
@@ -197,8 +205,66 @@ def feed_wwr(cfg, t):
     return out
 
 
+def feed_linkedin(cfg, t):
+    """LinkedIn public guest search (no login, no user account)."""
+    out, seen = [], set()
+    days = int(cfg.get("posted_within_days") or 14)
+    tpr = "r604800" if days <= 7 else "r2592000"
+    for q in dict.fromkeys(config.as_list(cfg.get("roles"))):
+        for start in (0, 25):
+            url = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?" + urllib.parse.urlencode(
+                {"keywords": q, "f_WT": 2, "f_TPR": tpr, "f_JT": "F", "start": start})
+            body = get(url, t, as_json=False) or ""
+            cards = re.split(r"<li>", body)
+            for c in cards:
+                m = re.search(r"jobPosting:(\d+)", c)
+                if not m or m.group(1) in seen:
+                    continue
+                seen.add(m.group(1))
+                txt = lambda cls: html_text(re.search(r'class="[^"]*' + cls + r'[^"]*"[^>]*>(.*?)</', c, re.S))
+                d = re.search(r'datetime="([\d-]+)"', c)
+                out.append(job(company=txt("base-search-card__subtitle") or html_text(re.search(r'subtitle[^>]*>\s*<a[^>]*>(.*?)</a>', c, re.S)),
+                               title=txt("base-search-card__title"), location=txt("job-search-card__location"), remote=True,
+                               posted=to_date(d.group(1)) if d else None, link=f"https://www.linkedin.com/jobs/view/{m.group(1)}/",
+                               source="LinkedIn", li=m.group(1)))
+            if len(cards) < 10:
+                break
+    return out
+
+
+def html_text(m):
+    if not m:
+        return ""
+    import html as _h
+    return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))).strip()
+
+
+def feed_hn(cfg, t):
+    """Latest HN 'Who is hiring?' thread via the Algolia API."""
+    d = get("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&query=hiring&hitsPerPage=5", t) or {}
+    hit = next((h for h in d.get("hits", []) if "who is hiring" in (h.get("title") or "").lower()), None)
+    if not hit:
+        return []
+    item = get(f"https://hn.algolia.com/api/v1/items/{hit['objectID']}", t) or {}
+    posted = to_date(item.get("created_at"))
+    out = []
+    for c in item.get("children") or []:
+        text = c.get("text") or ""
+        first = html_text(re.match(r"(.*?)(<p>|$)", text, re.S))
+        cells = [x.strip() for x in first.split("|")]
+        if len(cells) < 2:
+            continue
+        loc = " | ".join(x for x in cells[2:] if re.search(r"remote|onsite|on-site|hybrid|[A-Z][a-z]+,", x, re.I))
+        out.append(job(company=cells[0], title=first[:160], location=loc or first[:80],
+                       remote=bool(re.search(r"\bremote\b", first, re.I)), posted=to_date(c.get("created_at")) or posted,
+                       link=f"https://news.ycombinator.com/item?id={c.get('id')}", source="HN Who is Hiring", description=text))
+    return out
+
+
 FEEDS = {"himalayas": feed_himalayas, "remoteok": feed_remoteok, "jobicy": feed_jobicy,
-         "remotive": feed_remotive, "wwr": feed_wwr}
+         "remotive": feed_remotive, "wwr": feed_wwr, "linkedin": feed_linkedin, "hn": feed_hn}
+BROWSER_ONLY = {"wellfound", "yc", "bdjobs"}
+
 
 
 # ---------- ATS boards ----------
@@ -249,6 +315,15 @@ BOARDS = {"ashby": board_ashby, "greenhouse": board_greenhouse, "lever": board_l
 
 
 def greenhouse_detail(j, t):
+    li = j.pop("li", None)
+    if li and not j.get("description"):
+        body = get(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{li}", t, as_json=False) or ""
+        m = re.search(r'show-more-less-html__markup[^>]*>(.*?)</div>', body, re.S)
+        j["description"] = m.group(1) if m else ""
+        emp = re.search(r"Employment type\s*</h3>\s*<span[^>]*>\s*(.*?)\s*</span>", body, re.S)
+        if emp:
+            j["employment"] = emp.group(1).strip()
+        return j
     slug, jid = j.pop("gh", (None, None))
     if not slug or j.get("description"):
         return j
@@ -392,6 +467,18 @@ def run(argv):
     mode = opt("--boards", "targets")
     feeds = [] if "--no-feeds" in argv else (opt("--feeds") or ",".join(config.as_list(sc.get("feeds")))).split(",")
     feeds = [f.strip() for f in feeds if f.strip()]
+    portal = (opt("--portal") or "").lower()
+    imported = opt("--import")
+    if portal in ("ats", "companies", "boards"):
+        feeds = []
+    elif portal:
+        if portal not in FEEDS and portal not in BROWSER_ONLY:
+            sys.exit(f"unknown portal '{portal}': use one of {', '.join(sorted(set(FEEDS) | BROWSER_ONLY | {'ats'}))}")
+        feeds, mode = ([portal] if portal in FEEDS else []), "none"
+        if portal in BROWSER_ONLY:
+            fallback(cfg, portal, "no script source for this portal")
+    if imported:
+        feeds, mode = [], "none"
     limit = int(opt("--limit", cfg.get("max_results") or 5))
     out_path = opt("--out", "/tmp/job-search/candidates.jsonl")
     log = "--no-log" not in argv
@@ -418,6 +505,11 @@ def run(argv):
             if kind == "board":
                 board_hits[key] = got
             jobs.extend(got)
+
+    if portal and portal in FEEDS and (errors or not jobs):
+        fallback(cfg, portal, "; ".join(errors) or "script found 0 jobs")
+    if imported:
+        jobs = load_import(imported)
 
     F = Filters(cfg)
     counts = {"fetched": len(jobs)}
@@ -567,6 +659,35 @@ def run(argv):
         print(" · ".join(bits))
     if len(ranked) > limit:
         print(f"+{len(ranked) - limit} more ranked in {out_path}")
+
+
+def fallback(cfg, portal, why):
+    """Tell the agent to use the browser, then exit 3."""
+    urls = config.as_list(((cfg.get("scan") or {}).get("browser_urls") or {}).get(portal))
+    print(f"FALLBACK browser · {portal} · {why}")
+    for u in urls:
+        print("open: " + u)
+    print("Collect each job card as one JSON line {company, title, location, link, posted (YYYY-MM-DD), "
+          "employment, salary, description (optional)} into /tmp/job-search/import.jsonl, then run: "
+          f"scan.py --import /tmp/job-search/import.jsonl --source {portal}")
+    sys.exit(3)
+
+
+def load_import(path):
+    src = None
+    if "--source" in sys.argv:
+        src = sys.argv[sys.argv.index("--source") + 1]
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            out.append(job(company=d.get("company"), title=d.get("title") or d.get("role"), location=d.get("location") or "",
+                           remote=d.get("remote"), employment=d.get("employment") or "", posted=to_date(d.get("posted")),
+                           salary=d.get("salary") or "", link=d.get("link") or d.get("url") or "",
+                           source=d.get("source") or src or "Browser", description=d.get("description") or ""))
+    return out
 
 
 def _safe_detail(j, t):
