@@ -106,6 +106,7 @@ python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~13k boa
 
 1. Open the `open:` URLs it prints (from `scan.browser_urls`) in the browser (built-in browser first, the user's Chrome for signed-in sites like Wellfound and LinkedIn). Read the result list as text; don't open every job.
 2. Write one JSON line per job card to `/tmp/job-search/import.jsonl`: `{"company", "title", "location", "link", "posted": "YYYY-MM-DD", "employment", "salary"}`. Add `"description"` only for jobs you opened.
+   - Keep the export small: build the lines with JavaScript in the page (Wellfound: parse `__NEXT_DATA__`; Apollo `StartupResult` → `highlightedJobListings` → `JobListingSearchResult`, location from `acceptedRemoteLocationNames`), drop cards older than `posted_within_days` there, then put the lines into the page body and read them with one page-text call. Don't paste raw page text.
 3. Run `python3 <skill>/scripts/scan.py --import /tmp/job-search/import.jsonl --source NAME`. The same filters, history check, scoring, logging and ranked output apply.
 4. Open only the top ranked postings to confirm, as in **Scripts first**.
 
