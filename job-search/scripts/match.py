@@ -75,6 +75,9 @@ YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:-\s*\d+\s*)?(?:years|yrs)\b", re.I)
 
 
 def plain(text):
+    text = text or ""
+    if "&lt;" in text[:2000]:  # Greenhouse returns escaped HTML
+        text = html.unescape(text)
     text = re.sub(r"<(br|/p|/li|/h\d|/div)[^>]*>", "\n", text or "", flags=re.I)
     text = re.sub(r"<li[^>]*>", "\n- ", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)

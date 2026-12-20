@@ -596,7 +596,7 @@ def run(argv):
     counts["eligible"] = len(eligible)
 
     # descriptions for greenhouse survivors, then score
-    with cf.ThreadPoolExecutor(max_workers=conc) as ex:
+    with cf.ThreadPoolExecutor(max_workers=min(conc, 8)) as ex:
         eligible = list(ex.map(lambda j: _safe_detail(j, t), eligible))
     ranked = []
     for j in eligible:
@@ -662,12 +662,19 @@ def run(argv):
         flags = list(m["flags"]) + ([f"first seen {j['flag_repost']}, possibly reposted"] if j.get("flag_repost") else [])
         if not j["posted"]:
             flags.append("no posted date")
+        if not (j.get("description") or "").strip():
+            flags.append("no description fetched" + (f" ({j['detail_error']})" if j.get("detail_error") else ""))
         if flags:
             bits.append("⚠ " + "; ".join(flags))
         bits.append(j["link"])
         print(" · ".join(bits))
     if len(ranked) > limit:
         print(f"+{len(ranked) - limit} more ranked in {out_path}")
+    if not portal and not imported:
+        failed = sorted({e.split(":")[0] for e in errors if e.split(":")[0] in FEEDS})
+        todo = failed + sorted(p for p in BROWSER_ONLY if p in config.as_list(sc.get("browser_portals")))
+        if todo:
+            print("browser next: " + ", ".join(todo) + " (open scan.browser_urls, then --import)")
 
 
 def fallback(cfg, portal, why):
@@ -700,11 +707,17 @@ def load_import(path):
 
 
 def _safe_detail(j, t):
-    try:
-        return greenhouse_detail(j, t)
-    except Exception:
-        j.pop("gh", None)
-        return j
+    keep = {k: j.get(k) for k in ("gh", "li") if j.get(k)}
+    for attempt in range(3):
+        try:
+            return greenhouse_detail(j, t)
+        except Exception as e:
+            j.update(keep)
+            j["detail_error"] = type(e).__name__
+            time.sleep(2 * (attempt + 1))
+    j.pop("gh", None)
+    j.pop("li", None)
+    return j
 
 
 if __name__ == "__main__":

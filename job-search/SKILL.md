@@ -52,7 +52,8 @@ history:
   sheet_tab: Search history  # last-resort fallback and old backup, in the tracker sheet above
   repost_after_days: 30
 scan:
-  feeds: [himalayas, remoteok, jobicy, remotive, wwr]
+  feeds: [himalayas, remoteok, jobicy, remotive, wwr, linkedin, hn]  # run by script
+  browser_portals: [wellfound, yc, bdjobs]                          # no script source: browser after the scan
   boards_file: data/boards.tsv            # Ashby/Greenhouse/Lever boards (career-ops registry, CC BY 4.0)
   active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
   concurrency: 24
@@ -95,7 +96,7 @@ python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~13k boa
 - Treat the script's verdict and must-have count as a first pass. Before showing a job, read its description from `candidates.jsonl` (only that job's line, with `grep -F` on the link) to confirm eligibility, must-haves and gaps. `⚠ region` and `⚠ years` flags need a look; `Check manually` means too few known skills were found to score.
 - `python3 <skill>/scripts/match.py --url URL` scores one Ashby, Lever or Greenhouse job; `match.py < jd.txt` scores pasted text.
 - `/job-search more` → run the scan again; jobs already shown are now in history, so the next ranked jobs come up.
-- Run browser sources (3) and web search (4) after the script, by hand, as before.
+- A normal `/job-search` is two passes: first the script (all feeds, including LinkedIn guest search and HN, plus the boards); then the browser, only for the portals on the script's `browser next:` line (`browser_portals` plus any feed that failed). For each, follow **Portal fallback** and run `--import`, then merge the ranked results.
 - If Python isn't available or the script fails, use the manual steps below.
 
 ### Portal fallback
