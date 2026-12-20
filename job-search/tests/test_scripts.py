@@ -329,7 +329,7 @@ class ScanRunTest(unittest.TestCase):
     def run_scan(self, *args, feeds=None):
         feeds = feeds if feeds is not None else {"fake": lambda cfg, t: feed_jobs()}
         buf = io.StringIO()
-        argv = ["scan.py", "--boards", "none", "--out", self.out, *args]
+        argv = ["scan.py", *args, "--boards", "none", "--out", self.out]
         with mock.patch.object(config, "load", return_value=self.cfg), mock.patch.dict(scan.FEEDS, feeds), \
              mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(buf):
             code = 0
@@ -396,6 +396,19 @@ class ScanRunTest(unittest.TestCase):
         code, out = self.run_scan(feeds={"fake": lambda c, t: feed_jobs(), "linkedin": boom})
         self.assertIn("browser next: linkedin, wellfound", out)
 
+    def test_unreachable_ats_is_skipped(self):
+        calls = {"n": 0}
+
+        def boom(slug, name, t, url=None):
+            calls["n"] += 1
+            raise OSError("proxy refused")
+        boards = [("recruitee", f"c{i}", f"C{i}", "") for i in range(60)]
+        self.cfg["scan"]["concurrency"] = 1
+        with mock.patch.dict(scan.BOARDS, {"recruitee": boom}), mock.patch.object(scan, "load_boards", return_value=boards):
+            code, out = self.run_scan("--boards", "targets", "--no-log", feeds={})
+        self.assertLess(calls["n"], 60)
+        self.assertIn("recruitee: host unreachable from here", out)
+
     def test_import(self):
         imp = os.path.join(self.tmp.name, "import.jsonl")
         with open(imp, "w") as f:
@@ -408,6 +421,55 @@ class ScanRunTest(unittest.TestCase):
         self.assertIn("Wf Co — Senior Backend Engineer", out)
         self.assertNotIn("US Co", "\n".join(l for l in out.splitlines() if re.match(r"\d+\. ", l)))
         self.assertEqual({r["company"]: r["source"] for r in history.load(self.hist)}.get("Wf Co"), "Wellfound")
+
+
+class AtsBoardsTest(unittest.TestCase):
+    def test_workable(self):
+        d = {"name": "Acme", "jobs": [{"title": "Backend Engineer", "telecommuting": True, "employment_type": "Full-time",
+                                       "published_on": "2026-12-18", "url": "https://apply.workable.com/j/ABC",
+                                       "locations": [{"city": "Paris", "country": "France"}], "description": "<p>PHP</p>"}]}
+        with mock.patch.object(scan, "get", return_value=d):
+            j = scan.board_workable("acme", "Acme", 5)[0]
+        self.assertEqual(j["location"], "Remote, Paris, France")
+        self.assertEqual(j["link"], "https://apply.workable.com/j/ABC")
+        self.assertEqual(j["posted"], dt.date(2026, 12, 18))
+
+    def test_smartrecruiters_and_detail(self):
+        listing = {"content": [{"id": "123", "name": "Backend Engineer", "releasedDate": "2026-12-18T10:00:00.000Z",
+                                "location": {"remote": True, "fullLocation": "Dhaka, Bangladesh"},
+                                "typeOfEmployment": {"label": "Full-time"}}]}
+        detail = {"jobAd": {"sections": {"qualifications": {"title": "Requirements", "text": "<li>PHP</li>"}}}}
+        with mock.patch.object(scan, "get", side_effect=lambda url, *a, **k: detail if url.endswith("/123") else listing):
+            j = scan.board_smartrecruiters("acme", "Acme", 5)[0]
+            self.assertEqual(j["link"], "https://jobs.smartrecruiters.com/acme/123")
+            self.assertIn("Requirements", scan.greenhouse_detail(j, 5)["description"])
+
+    def test_recruitee(self):
+        d = {"offers": [{"title": "Backend Engineer", "remote": True, "location": "Berlin", "status": "published",
+                         "published_at": "2026-12-18 10:00:00 UTC", "careers_url": "https://acme.recruitee.com/o/be",
+                         "description": "x", "requirements": "PHP"},
+                        {"title": "Old", "status": "closed"}]}
+        with mock.patch.object(scan, "get", return_value=d):
+            jobs = scan.board_recruitee("acme", "Acme", 5)
+        self.assertEqual(len(jobs), 1)
+        self.assertIn("PHP", jobs[0]["description"])
+
+    def test_personio_xml(self):
+        xml = """<?xml version="1.0"?><workzag-jobs><position><id>42</id><office>Berlin</office>
+<name>Backend Engineer</name><employmentType>permanent</employmentType><createdAt>2026-12-18T10:00:00+00:00</createdAt>
+<jobDescriptions><jobDescription><name>Requirements</name><value><![CDATA[<li>PHP</li>]]></value></jobDescription></jobDescriptions>
+</position></workzag-jobs>"""
+        with mock.patch.object(scan, "get", return_value=xml) as g:
+            j = scan.board_personio("acme", "Acme", 5, "https://acme.jobs.personio.com")[0]
+        self.assertIn("acme.jobs.personio.com/xml", g.call_args[0][0])
+        self.assertEqual(j["link"], "https://acme.jobs.personio.com/job/42")
+        self.assertIn("PHP", j["description"])
+
+    def test_boards_file_has_all_ats(self):
+        import csv as _csv
+        with open(config.path("data/boards.tsv"), encoding="utf-8") as f:
+            ats = {r["ats"] for r in _csv.DictReader(f, delimiter="\t")}
+        self.assertTrue(ats <= set(scan.BOARDS), ats - set(scan.BOARDS))
 
 
 @unittest.skipUnless(os.environ.get("JOB_SEARCH_LIVE"), "set JOB_SEARCH_LIVE=1 to run live network checks")

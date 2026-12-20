@@ -13,12 +13,12 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 
 - `/job-search` — default roles and locations, all sources
 - `/job-search [role] [location]` — e.g. `/job-search laravel developer remote`
-- `/job-search [portal]` (or `source [portal]`) — one portal only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `hn`, `wellfound`, `yc`, `bdjobs`. Runs `scan.py --portal [portal]`; falls back to the browser when the script can't fetch it (see **Portal fallback**)
+- `/job-search [portal]` (or `source [portal]`) — one portal only: `himalayas`, `remoteok`, `jobicy`, `remotive`, `wwr`, `ats`, `linkedin`, `hn`, `wellfound`, `yc`, `bdjobs`, `nextjobz`. Runs `scan.py --portal [portal]`; falls back to the browser when the script can't fetch it (see **Portal fallback**)
 - `/job-search companies` — only the boards in `references/target-companies.md`
 - `/job-search more` — next batch, skipping everything already shown this session
 - `/job-search history` — show counts from the history store (seen, shown, skipped, by month) and stop
 - `/job-search fresh` — ignore the history store for this run (still writes to it)
-- `/job-search wide` — scan every Ashby, Greenhouse and Lever board in `scan.boards_file` (about 3 minutes) and refresh the active-boards list; run it about once a week
+- `/job-search wide` — scan every company board in `scan.boards_file` (Ashby, Greenhouse, Lever, Workable, SmartRecruiters, Recruitee, Personio; about 6 minutes) and refresh the active-boards list; run it about once a week
 - `/job-search sync-history` — two-way sync of the history files (shared and local) with one script call, then stop. Add `sheet` to include the backup sheet tab. See **Sync**.
 
 ## Configuration
@@ -53,8 +53,9 @@ history:
   repost_after_days: 30
 scan:
   feeds: [himalayas, remoteok, jobicy, remotive, wwr, linkedin, hn]  # run by script
-  browser_portals: [wellfound, yc, bdjobs]                          # no script source: browser after the scan
-  boards_file: data/boards.tsv            # Ashby/Greenhouse/Lever boards (career-ops registry, CC BY 4.0)
+  browser_portals: [wellfound, yc, bdjobs, nextjobz]                # no script source: browser after the scan
+  ats: [ashby, greenhouse, lever, workable, smartrecruiters, recruitee, personio]  # company-board ATS types to scan
+  boards_file: data/boards.tsv            # ~27k company boards on the ATS types above (career-ops registry, CC BY 4.0)
   active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
   concurrency: 24
   timeout_seconds: 20
@@ -77,6 +78,8 @@ scan:
       - https://www.workatastartup.com/jobs?role=eng&remote=only
     bdjobs:
       - https://jobs.bdjobs.com/jobsearch.asp?txtsearch=laravel
+    nextjobz:
+      - https://nextjobz.com.bd
 ```
 
 Command arguments override these for one run only.
@@ -87,7 +90,7 @@ Sources 1 and 2 below run in code. Never fetch them by hand when Python 3 is ava
 
 ```bash
 python3 <skill>/scripts/scan.py                 # feeds + target and active boards (~1 min)
-python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~13k boards (~3 min)
+python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~27k boards (~6 min)
 ```
 
 - Settings come from the `## Configuration` block above (roles, `title_include`, `exclude`, `locations`, `employment`, `posted_within_days`, `max_results`, `experience_years`, `scan`). Edit the config, not the scripts.

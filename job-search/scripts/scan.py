@@ -278,7 +278,7 @@ BROWSER_ONLY = {"wellfound", "yc", "bdjobs"}
 
 # ---------- ATS boards ----------
 
-def board_ashby(slug, name, t):
+def board_ashby(slug, name, t, url=None):
     d = get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true", t)
     out = []
     for j in (d or {}).get("jobs", []):
@@ -293,7 +293,7 @@ def board_ashby(slug, name, t):
     return out
 
 
-def board_greenhouse(slug, name, t):
+def board_greenhouse(slug, name, t, url=None):
     d = get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs", t)
     out = []
     for j in (d or {}).get("jobs", []):
@@ -304,7 +304,7 @@ def board_greenhouse(slug, name, t):
     return out
 
 
-def board_lever(slug, name, t):
+def board_lever(slug, name, t, url=None):
     d = get(f"https://api.lever.co/v0/postings/{slug}?mode=json", t)
     out = []
     for j in d or []:
@@ -320,7 +320,66 @@ def board_lever(slug, name, t):
     return out
 
 
-BOARDS = {"ashby": board_ashby, "greenhouse": board_greenhouse, "lever": board_lever}
+def board_workable(slug, name, t, url=None):
+    d = get(f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true", t)
+    out = []
+    for j in (d or {}).get("jobs", []):
+        locs = j.get("locations") or [{"city": j.get("city"), "region": j.get("state"), "country": j.get("country")}]
+        loc = " | ".join(", ".join(x for x in (l.get("city"), l.get("region"), l.get("country")) if x) for l in locs)
+        out.append(job(company=name or (d or {}).get("name"), title=j.get("title"),
+                       location=("Remote, " if j.get("telecommuting") else "") + loc if loc else ("Remote" if j.get("telecommuting") else ""),
+                       remote=bool(j.get("telecommuting")), employment=j.get("employment_type") or "",
+                       posted=to_date(j.get("published_on") or j.get("created_at")), link=j.get("url") or j.get("shortlink"),
+                       source="Workable", description=j.get("description") or ""))
+    return out
+
+
+def board_smartrecruiters(slug, name, t, url=None):
+    d = get(f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100", t)
+    out = []
+    for j in (d or {}).get("content", []):
+        l = j.get("location") or {}
+        loc = l.get("fullLocation") or ", ".join(x for x in (l.get("city"), l.get("region"), l.get("country")) if x)
+        out.append(job(company=name or (j.get("company") or {}).get("name"), title=j.get("name"),
+                       location=("Remote, " if l.get("remote") else "") + (loc or ""), remote=bool(l.get("remote")),
+                       employment=(j.get("typeOfEmployment") or {}).get("label") or "", posted=to_date(j.get("releasedDate")),
+                       link=f"https://jobs.smartrecruiters.com/{slug}/{j.get('id')}", source="SmartRecruiters",
+                       sr=(slug, j.get("id"))))
+    return out
+
+
+def board_recruitee(slug, name, t, url=None):
+    d = get(f"https://{slug}.recruitee.com/api/offers/", t)
+    out = []
+    for j in (d or {}).get("offers", []):
+        if j.get("status") not in (None, "published"):
+            continue
+        out.append(job(company=name or j.get("company_name"), title=j.get("title"),
+                       location=("Remote, " if j.get("remote") else "") + (j.get("location") or j.get("country") or ""),
+                       remote=bool(j.get("remote")), employment=j.get("employment_type_code") or "",
+                       posted=to_date(j.get("published_at") or j.get("created_at")), link=j.get("careers_url"),
+                       source="Recruitee", description=(j.get("description") or "") + "\n" + (j.get("requirements") or "")))
+    return out
+
+
+def board_personio(slug, name, t, url=None):
+    host = urllib.parse.urlsplit(url).netloc if url and "personio" in url else f"{slug}.jobs.personio.de"
+    xml = get(f"https://{host}/xml", t, as_json=False)
+    out = []
+    if not xml or not xml.lstrip().startswith("<"):
+        return out
+    for pos in ET.fromstring(xml.encode()).iter("position"):
+        desc = "\n".join(f"{d.findtext('name') or ''}\n{d.findtext('value') or ''}" for d in pos.iter("jobDescription"))
+        office = pos.findtext("office") or ""
+        others = [o.text for o in pos.iter("office") if o.text][1:]
+        out.append(job(company=name, title=pos.findtext("name"), location=" | ".join([office] + others),
+                       remote=None, employment=pos.findtext("employmentType") or "", posted=to_date(pos.findtext("createdAt")),
+                       link=f"https://{host}/job/{pos.findtext('id')}", source="Personio", description=desc))
+    return out
+
+
+BOARDS = {"ashby": board_ashby, "greenhouse": board_greenhouse, "lever": board_lever, "workable": board_workable,
+          "smartrecruiters": board_smartrecruiters, "recruitee": board_recruitee, "personio": board_personio}
 
 
 def greenhouse_detail(j, t):
@@ -332,6 +391,12 @@ def greenhouse_detail(j, t):
         emp = re.search(r"Employment type\s*</h3>\s*<span[^>]*>\s*(.*?)\s*</span>", body, re.S)
         if emp:
             j["employment"] = emp.group(1).strip()
+        return j
+    sr = j.pop("sr", None)
+    if sr and not j.get("description"):
+        d = get(f"https://api.smartrecruiters.com/v1/companies/{sr[0]}/postings/{sr[1]}", t) or {}
+        secs = (d.get("jobAd") or {}).get("sections") or {}
+        j["description"] = "\n".join(f"{(v or {}).get('title', '')}\n{(v or {}).get('text', '')}" for v in secs.values())
         return j
     slug, jid = j.pop("gh", (None, None))
     if not slug or j.get("description"):
@@ -376,19 +441,19 @@ def load_boards(cfg, mode):
         path = config.path(sc.get("boards_file") or "data/boards.tsv")
         with open(path, encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter="\t"):
-                boards[(r["ats"], r["slug"].lower())] = (r["ats"], r["slug"], r["name"])
+                boards[(r["ats"], r["slug"].lower())] = (r["ats"], r["slug"], r["name"], r.get("careers_url") or "")
     # target companies always included
     tc = config.path("references/target-companies.md")
     if os.path.exists(tc):
         for line in open(tc, encoding="utf-8"):
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if len(cells) >= 4 and cells[2] in BOARDS and cells[3]:
-                boards[(cells[2], cells[3].lower())] = (cells[2], cells[3], cells[0])
+                boards[(cells[2], cells[3].lower())] = (cells[2], cells[3], cells[0], "")
     act = config.path(sc.get("active_boards_file") or "")
     if mode != "all" and act and os.path.exists(act):
         with open(act, encoding="utf-8") as f:
             for r in csv.DictReader(f, delimiter="\t"):
-                boards[(r["ats"], r["slug"].lower())] = (r["ats"], r["slug"], r["name"])
+                boards[(r["ats"], r["slug"].lower())] = (r["ats"], r["slug"], r["name"], r.get("careers_url") or "")
     return list(boards.values())
 
 
@@ -477,14 +542,15 @@ def run(argv):
     feeds = [] if "--no-feeds" in argv else (opt("--feeds") or ",".join(config.as_list(sc.get("feeds")))).split(",")
     feeds = [f.strip() for f in feeds if f.strip()]
     portal = (opt("--portal") or "").lower()
+    browser_only = BROWSER_ONLY | {str(p).lower() for p in config.as_list(sc.get("browser_portals"))}
     imported = opt("--import")
     if portal in ("ats", "companies", "boards"):
         feeds = []
     elif portal:
-        if portal not in FEEDS and portal not in BROWSER_ONLY:
-            sys.exit(f"unknown portal '{portal}': use one of {', '.join(sorted(set(FEEDS) | BROWSER_ONLY | {'ats'}))}")
+        if portal not in FEEDS and portal not in browser_only:
+            sys.exit(f"unknown portal '{portal}': use one of {', '.join(sorted(set(FEEDS) | browser_only | {'ats'}))}")
         feeds, mode = ([portal] if portal in FEEDS else []), "none"
-        if portal in BROWSER_ONLY:
+        if portal in browser_only and portal not in FEEDS:
             fallback(cfg, portal, "no script source for this portal")
     if imported:
         feeds, mode = [], "none"
@@ -499,10 +565,31 @@ def run(argv):
     hist_path = opt("--history", hist_path)
     errors, jobs = [], []
     boards = load_boards(cfg, mode) if mode != "none" else []
+    want_ats = config.as_list(sc.get("ats")) or list(BOARDS)
+    boards = [b for b in boards if b[0] in BOARDS and b[0] in want_ats]
     started = time.time()
+    breaker = {"ok": {}, "fail": {}, "blocked": set(), "skipped": {}}
+
+    def run_board(a, s_, n, u):
+        if a in breaker["blocked"]:
+            breaker["skipped"][a] = breaker["skipped"].get(a, 0) + 1
+            return None
+        try:
+            got = BOARDS[a](s_, n, t, u)
+            breaker["ok"][a] = breaker["ok"].get(a, 0) + 1
+            return got
+        except urllib.error.HTTPError:
+            breaker["ok"][a] = breaker["ok"].get(a, 0) + 1  # host reachable
+            raise
+        except Exception:
+            breaker["fail"][a] = breaker["fail"].get(a, 0) + 1
+            if breaker["fail"][a] >= 15 and not breaker["ok"].get(a):
+                breaker["blocked"].add(a)  # host unreachable from here: skip the rest
+            raise
+
     with cf.ThreadPoolExecutor(max_workers=conc) as ex:
         futs = {ex.submit(FEEDS[f], cfg, t): ("feed", f) for f in feeds if f in FEEDS}
-        futs.update({ex.submit(BOARDS[a], s, n, t): ("board", (a, s, n)) for a, s, n in boards})
+        futs.update({ex.submit(run_board, a, s, n, u): ("board", (a, s, n, u)) for a, s, n, u in boards})
         board_hits = {}
         for fu in cf.as_completed(futs):
             kind, key = futs[fu]
@@ -512,6 +599,8 @@ def run(argv):
                 errors.append(f"{key if kind == 'feed' else key[0] + ':' + key[1]}: {type(e).__name__}")
                 continue
             if kind == "board":
+                if got is None and key[0] in breaker["blocked"]:
+                    continue
                 board_hits[key] = got
             jobs.extend(got)
 
@@ -536,7 +625,7 @@ def run(argv):
             active = sorted({k for k, v in board_hits.items() if any(F.title(x) is None for x in v)})
             with open(act, "w", encoding="utf-8", newline="") as f:
                 w = csv.writer(f, delimiter="\t", lineterminator="\n")
-                w.writerow(["ats", "slug", "name"])
+                w.writerow(["ats", "slug", "name", "careers_url"])
                 w.writerows(active)
             counts["active boards"] = len(active)
     counts["title match"] = len(stage)
@@ -648,8 +737,11 @@ def run(argv):
     print(" · ".join(f"{v} {k}" for k, v in counts.items()) +
           f" · {len(ranked)} ranked · {len(boards)} boards · {time.time() - started:.0f}s" +
           (f" · {len(errors)} source errors" if errors else ""))
+    for a in sorted(breaker["blocked"]):
+        print(f"{a}: host unreachable from here, skipped {breaker['skipped'].get(a, 0)} boards")
     if dropped:
         print("dropped: " + ", ".join(f"{k} {v}" for k, v in sorted(dropped.items(), key=lambda x: -x[1])))
+    errors = [e for e in errors if e.split(":")[0] not in breaker["blocked"]]
     if errors and len(errors) <= 8:
         print("errors: " + "; ".join(errors))
     for i, j in enumerate(shown, 1):
@@ -672,7 +764,7 @@ def run(argv):
         print(f"+{len(ranked) - limit} more ranked in {out_path}")
     if not portal and not imported:
         failed = sorted({e.split(":")[0] for e in errors if e.split(":")[0] in FEEDS})
-        todo = failed + sorted(p for p in BROWSER_ONLY if p in config.as_list(sc.get("browser_portals")))
+        todo = failed + sorted(p for p in browser_only if p in config.as_list(sc.get("browser_portals")))
         if todo:
             print("browser next: " + ", ".join(todo) + " (open scan.browser_urls, then --import)")
 
@@ -707,7 +799,7 @@ def load_import(path):
 
 
 def _safe_detail(j, t):
-    keep = {k: j.get(k) for k in ("gh", "li") if j.get(k)}
+    keep = {k: j.get(k) for k in ("gh", "li", "sr") if j.get(k)}
     for attempt in range(3):
         try:
             return greenhouse_detail(j, t)
@@ -715,8 +807,8 @@ def _safe_detail(j, t):
             j.update(keep)
             j["detail_error"] = type(e).__name__
             time.sleep(2 * (attempt + 1))
-    j.pop("gh", None)
-    j.pop("li", None)
+    for k in ("gh", "li", "sr"):
+        j.pop(k, None)
     return j
 
 

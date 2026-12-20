@@ -16,4 +16,4 @@ What the offline tests cover:
 - history: link normalization, add/check/stats/sync, repost detection
 - filters: title include/exclude, date, employment, company, location eligibility, Himalayas regions and timezones
 - match: resume skills, verdicts, gaps, degree/region/years/contract flags, escaped HTML
-- scan: link cleaning, date parsing, LinkedIn and WWR parsing, and the full pipeline with stubbed sources (dedupe, history skip, ranking, history logging, `--no-log`, `--tracker-dump`, `--portal` fallback exit code 3, failed feeds listed for the browser, `--import`)
+- scan: link cleaning, date parsing, LinkedIn, WWR, Workable, SmartRecruiters, Recruitee and Personio parsing, skipping an unreachable ATS host, and the full pipeline with stubbed sources (dedupe, history skip, ranking, history logging, `--no-log`, `--tracker-dump`, `--portal` fallback exit code 3, failed feeds listed for the browser, `--import`)
