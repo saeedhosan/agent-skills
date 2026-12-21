@@ -2,7 +2,7 @@
 name: job-search
 description: "Find open, eligible full-time backend and full-stack jobs across remote job APIs, company ATS boards, LinkedIn and other portals, filter them against the user's resume and job tracker sheet. Self-contained: runs without other skills. Use when the user runs /job-search or asks to find jobs."
 metadata:
-  version: "2.0.0"
+    version: "2.0.1"
 ---
 
 # Job Search
@@ -24,62 +24,125 @@ Find a short list of real, open jobs the user can apply to today. Prefer 5 stron
 ## Configuration
 
 ```yaml
-roles: [Backend Engineer, Full-Stack Engineer, Software Engineer, PHP Developer, Laravel Developer, Node.js Engineer]
+roles:
+    [
+        Backend Engineer,
+        Full-Stack Engineer,
+        Software Engineer,
+        PHP Developer,
+        Laravel Developer,
+        Node.js Engineer,
+    ]
 keywords: [Laravel, PHP, Node.js, TypeScript, React]
-title_include: [backend, back-end, back end, full stack, full-stack, fullstack, software engineer, software developer, php, laravel, node, typescript, api engineer, platform engineer, product engineer, web developer, web engineer]
+title_include:
+    [
+        backend,
+        back-end,
+        back end,
+        full stack,
+        full-stack,
+        fullstack,
+        software engineer,
+        software developer,
+        php,
+        laravel,
+        node,
+        typescript,
+        api engineer,
+        platform engineer,
+        product engineer,
+        web developer,
+        web engineer,
+    ]
 seniority: [Mid-level, Senior]
 locations:
-  remote: [Worldwide, Anywhere, Global, Asia, Asia Pacific, APAC, South Asia, Bangladesh]
-  onsite: [Dhaka]
-  timezone_utc_offset: 6
+    remote: [Worldwide, Anywhere, Global, Asia, Asia Pacific, APAC, South Asia, Bangladesh]
+    onsite: [Dhaka]
+    timezone_utc_offset: 6
 employment: [full-time]
 posted_within_days: 14
 max_results: 5
 experience_years: 5
 exclude:
-  titles: [Frontend, Front-end, Front End, Staff, Principal, Lead, Manager, Director, Head, VP, Architect, Data, ML, Machine Learning, AI Research, iOS, Android, Mobile, React Native, DevOps, SRE, Site Reliability, QA, Test, Intern, Junior, Embedded, Firmware, Security, Salesforce, SAP, .NET, C#, Rust]
-  employment: [freelance, contract, contractor, part-time, part time, internship, temporary, temp]
-  keywords: [WordPress, Shopify theme, crypto trading]
-  companies: [agency, staffing, outsourcing, recruitment, recruiting, talent solutions]
-  degree_required: true
-resume: references/master-resume.md   # own copy, next to this file
+    titles:
+        [
+            Frontend,
+            Front-end,
+            Front End,
+            Staff,
+            Principal,
+            Lead,
+            Manager,
+            Director,
+            Head,
+            VP,
+            Architect,
+            Data,
+            ML,
+            Machine Learning,
+            AI Research,
+            iOS,
+            Android,
+            Mobile,
+            React Native,
+            DevOps,
+            SRE,
+            Site Reliability,
+            QA,
+            Test,
+            Intern,
+            Junior,
+            Embedded,
+            Firmware,
+            Security,
+            Salesforce,
+            SAP,
+            .NET,
+            C#,
+            Rust,
+        ]
+    employment: [freelance, contract, contractor, part-time, part time, internship, temporary, temp]
+    keywords: [WordPress, Shopify theme, crypto trading]
+    companies: [agency, staffing, outsourcing, recruitment, recruiting, talent solutions]
+    degree_required: true
+resume: references/master-resume.md # own copy, next to this file
 tracker:
-  sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
-  tab: Sheet1
+    sheet: 1qcd8zZsj3K8LrtlHw9cY0mc0nPM5opfmtGYjquglIZw
+    tab: Sheet1
 history:
-  shared_file: /mnt/project-files/job-search/search-history.csv  # first choice: project shared folder (works in cloud sessions)
-  file: history/seen.jsonl   # local only, git-ignored, next to this file
-  sheet_tab: Search history  # last-resort fallback and old backup, in the tracker sheet above
-  repost_after_days: 30
+    shared_file: /mnt/project-files/job-search/search-history.csv # first choice: project shared folder (works in cloud sessions)
+    file: history/seen.jsonl # local only, git-ignored, next to this file
+    sheet_tab: Search history # last-resort fallback and old backup, in the tracker sheet above
+    repost_after_days: 30
 scan:
-  feeds: [himalayas, remoteok, jobicy, remotive, wwr, linkedin, hn]  # run by script
-  browser_portals: [wellfound, yc, bdjobs, nextjobz]                # no script source: browser after the scan
-  ats: [ashby, greenhouse, lever, workable, smartrecruiters, recruitee, personio]  # company-board ATS types to scan
-  boards_file: data/boards.tsv            # ~27k company boards on the ATS types above (career-ops registry, CC BY 4.0)
-  active_boards_file: /mnt/project-files/job-search/active-boards.tsv  # boards that had matching titles; written by --boards all
-  concurrency: 24
-  timeout_seconds: 20
-  linkedin_geo_ids: [92000000, 91000003]  # LinkedIn guest search regions: Worldwide, APAC
-  browser_urls:                           # opened when a portal's script fetch fails (FALLBACK)
-    linkedin:
-      - https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
-      - https://www.linkedin.com/jobs/search/?keywords=full%20stack%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
-    wellfound:
-      - https://wellfound.com/role/r/backend-engineer
-      - https://wellfound.com/role/r/full-stack-engineer
-      - https://wellfound.com/role/r/software-engineer
-      - https://wellfound.com/role/r/php-developer
-    himalayas:
-      - https://himalayas.app/jobs/backend-engineer
-      - https://himalayas.app/jobs/full-stack-engineer
-    hn:
-      - https://news.ycombinator.com/submitted?id=whoishiring
-    yc:
-      - https://www.workatastartup.com/jobs?role=eng&remote=only
-    bdjobs:
-      - https://jobs.bdjobs.com/jobsearch.asp?txtsearch=laravel
-    nextjobz:
-      - https://nextjobz.com.bd
+    feeds: [himalayas, remoteok, jobicy, remotive, wwr, linkedin, hn] # run by script
+    browser_portals: [wellfound, yc, bdjobs, nextjobz] # no script source: browser after the scan
+    ats: [ashby, greenhouse, lever, workable, smartrecruiters, recruitee, personio] # company-board ATS types to scan
+    boards_file: data/boards.tsv # ~27k company boards on the ATS types above (career-ops registry, CC BY 4.0)
+    active_boards_file: /mnt/project-files/job-search/active-boards.tsv # boards that had matching titles; written by --boards all
+    concurrency: 24
+    timeout_seconds: 20
+    linkedin_geo_ids: [92000000, 91000003] # LinkedIn guest search regions: Worldwide, APAC
+    browser_urls: # opened when a portal's script fetch fails (FALLBACK)
+        linkedin:
+            - https://www.linkedin.com/jobs/search/?keywords=backend%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
+            - https://www.linkedin.com/jobs/search/?keywords=full%20stack%20engineer&f_WT=2&f_TPR=r604800&f_JT=F&geoId=91000003
+        wellfound:
+            - https://wellfound.com/role/r/backend-engineer
+            - https://wellfound.com/role/r/full-stack-engineer
+            - https://wellfound.com/role/r/software-engineer
+            - https://wellfound.com/role/r/php-developer
+        himalayas:
+            - https://himalayas.app/jobs/backend-engineer
+            - https://himalayas.app/jobs/full-stack-engineer
+        hn:
+            - https://news.ycombinator.com/submitted?id=whoishiring
+        yc:
+            - https://www.workatastartup.com/jobs?role=eng&remote=only
+        bdjobs:
+            - https://jobs.bdjobs.com/jobsearch.asp?txtsearch=laravel
+        nextjobz:
+            - https://nextjobz.com.bd
 ```
 
 Command arguments override these for one run only.
@@ -109,7 +172,7 @@ python3 <skill>/scripts/scan.py --boards all    # /job-search wide: all ~27k boa
 
 1. Open the `open:` URLs it prints (from `scan.browser_urls`) in the browser (built-in browser first, the user's Chrome for signed-in sites like Wellfound and LinkedIn). Read the result list as text; don't open every job.
 2. Write one JSON line per job card to `/tmp/job-search/import.jsonl`: `{"company", "title", "location", "link", "posted": "YYYY-MM-DD", "employment", "salary"}`. Add `"description"` only for jobs you opened.
-   - Keep the export small: build the lines with JavaScript in the page (Wellfound: parse `__NEXT_DATA__`; Apollo `StartupResult` → `highlightedJobListings` → `JobListingSearchResult`, location from `acceptedRemoteLocationNames`), drop cards older than `posted_within_days` there, then put the lines into the page body and read them with one page-text call. Don't paste raw page text.
+    - Keep the export small: build the lines with JavaScript in the page (Wellfound: parse `__NEXT_DATA__`; Apollo `StartupResult` → `highlightedJobListings` → `JobListingSearchResult`, location from `acceptedRemoteLocationNames`), drop cards older than `posted_within_days` there, then put the lines into the page body and read them with one page-text call. Don't paste raw page text.
 3. Run `python3 <skill>/scripts/scan.py --import /tmp/job-search/import.jsonl --source NAME`. The same filters, history check, scoring, logging and ranked output apply.
 4. Open only the top ranked postings to confirm, as in **Scripts first**.
 
@@ -119,13 +182,13 @@ Run them in this order. Fast, structured sources first; browser sources last.
 
 ### 1. Public APIs (no login)
 
-| Source | Endpoint | Notes |
-|---|---|---|
-| Himalayas | `https://himalayas.app/jobs/api/search?q=[keyword]&employment_type=Full Time&sort=recent&page=1` | Use `locationRestrictions` (empty = worldwide) and `timezoneRestrictions`. Link with `applicationLink` and credit Himalayas. Data refreshes daily. |
-| Remote OK | `https://remoteok.com/api` | Filter by tags and position locally. First item is metadata; skip it. Credit Remote OK. |
-| Jobicy | `https://jobicy.com/api/v2/remote-jobs?count=50&tag=[keyword]` | Check `jobGeo` for region. |
-| Remotive | `https://remotive.com/api/remote-jobs?category=software-dev` | Small feed, 24-hour delay. Filter by keyword locally. |
-| We Work Remotely | `https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss` and `.../remote-full-stack-programming-jobs.rss` | RSS. Region is in the title or `region` field. |
+| Source           | Endpoint                                                                                                                      | Notes                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Himalayas        | `https://himalayas.app/jobs/api/search?q=[keyword]&employment_type=Full Time&sort=recent&page=1`                              | Use `locationRestrictions` (empty = worldwide) and `timezoneRestrictions`. Link with `applicationLink` and credit Himalayas. Data refreshes daily. |
+| Remote OK        | `https://remoteok.com/api`                                                                                                    | Filter by tags and position locally. First item is metadata; skip it. Credit Remote OK.                                                            |
+| Jobicy           | `https://jobicy.com/api/v2/remote-jobs?count=50&tag=[keyword]`                                                                | Check `jobGeo` for region.                                                                                                                         |
+| Remotive         | `https://remotive.com/api/remote-jobs?category=software-dev`                                                                  | Small feed, 24-hour delay. Filter by keyword locally.                                                                                              |
+| We Work Remotely | `https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss` and `.../remote-full-stack-programming-jobs.rss` | RSS. Region is in the title or `region` field.                                                                                                     |
 
 Fetch order for each endpoint: curl in the shell (works in local agents like Claude Code and Codex), then WebFetch, then open the URL in the browser and read the JSON. Himalayas blocks WebFetch, so use curl or the browser; if a Himalayas MCP server (`himalayas.app/mcp`) is connected, use it instead. If every method fails, skip the source and say so.
 
@@ -133,11 +196,11 @@ Fetch order for each endpoint: curl in the shell (works in local agents like Cla
 
 For each company in `references/target-companies.md`:
 
-| ATS | Endpoint |
-|---|---|
-| Ashby | `https://api.ashbyhq.com/posting-api/job-board/[slug]?includeCompensation=true` |
-| Lever | `https://api.lever.co/v0/postings/[slug]?mode=json` |
-| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/[slug]/jobs?content=true` |
+| ATS        | Endpoint                                                                        |
+| ---------- | ------------------------------------------------------------------------------- |
+| Ashby      | `https://api.ashbyhq.com/posting-api/job-board/[slug]?includeCompensation=true` |
+| Lever      | `https://api.lever.co/v0/postings/[slug]?mode=json`                             |
+| Greenhouse | `https://boards-api.greenhouse.io/v1/boards/[slug]/jobs?content=true`           |
 
 Rows typed `page` have no public job API: read the careers URL and follow links to individual postings. Rows typed `unconfirmed` get one web search for an official careers page; skip them if none turns up. Details are in the reference file.
 
@@ -162,24 +225,24 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 2. **Clean links:** strip tracking parameters. LinkedIn → `https://www.linkedin.com/jobs/view/[id]/`.
 3. **Dedupe:** merge the same job across sources (same company + similar title). Keep the employer or ATS link when one exists, otherwise the board link.
 4. **Skip known jobs:**
-   - Tracker: read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
-   - History: check the history store (see **History**) with a search per job, never by loading the whole store. Skip any job whose `link` matches, or whose `company` + `role` match, an entry with `status` `shown`, `skipped`, or `expired` — unless `fresh` was passed. Note how many were skipped.
+    - Tracker: read the tracker's Company, Role, and Job Link columns. Skip any job already there, and note how many were skipped.
+    - History: check the history store (see **History**) with a search per job, never by loading the whole store. Skip any job whose `link` matches, or whose `company` + `role` match, an entry with `status` `shown`, `skipped`, or `expired` — unless `fresh` was passed. Note how many were skipped.
 5. **Filter:** apply `employment`, `posted_within_days`, `seniority`, and `exclude`. A missing posted date is allowed but listed last.
 6. **Eligibility (Location Rule):**
-   - `Confirmed`: worldwide, Asia, APAC, or Bangladesh named, or Dhaka onsite.
-   - `Unclear`: remote with no region stated. Keep it.
-   - `Not eligible`: the text explicitly limits applicants to regions that exclude Bangladesh (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out UTC+6). Drop it.
-   - A location shown only in a job card header (e.g. `Poland (Remote)`) is not a restriction.
+    - `Confirmed`: worldwide, Asia, APAC, or Bangladesh named, or Dhaka onsite.
+    - `Unclear`: remote with no region stated. Keep it.
+    - `Not eligible`: the text explicitly limits applicants to regions that exclude Bangladesh (`US only`, `must reside in EU`, `UK right to work`, a required timezone overlap that rules out UTC+6). Drop it.
+    - A location shown only in a job card header (e.g. `Poland (Remote)`) is not a restriction.
 7. **Open once (fit + open check):** read the resume file once per run. Order the remaining jobs by `Confirmed` before `Unclear`, then newest. Open each job's link (or the ATS/single-job endpoint) a single time and, from that one read:
-   - confirm it still accepts applications; drop closed or unreachable postings.
-   - list the posting's must-haves and check each against explicit resume evidence. Keep it only if at least half are covered. Verdict: `Apply` if all or all but one are covered; otherwise `Apply after tailoring`.
-   - Stop opening postings once `max_results` jobs have passed. Unopened jobs stay unrecorded so `/job-search more` picks them up next.
+    - confirm it still accepts applications; drop closed or unreachable postings.
+    - list the posting's must-haves and check each against explicit resume evidence. Keep it only if at least half are covered. Verdict: `Apply` if all or all but one are covered; otherwise `Apply after tailoring`.
+    - Stop opening postings once `max_results` jobs have passed. Unopened jobs stay unrecorded so `/job-search more` picks them up next.
 8. **Structured data first:** when an API or ATS response already includes the full description and open status, use it and don't open the page.
 9. **Rank:** `Apply` before `Apply after tailoring`, then `Confirmed` before `Unclear`, then more must-haves covered, then newest. Return at most `max_results`.
 10. **Flags:** add a `⚠` line to a shown job when:
     - its company + role is in history with `first_seen` more than `repost_after_days` ago (a link match was already skipped in step 4, so this catches the same job re-listed under a new link): `⚠ First seen [YYYY-MM-DD], possibly reposted`.
     - it has no posted date: `⚠ No posted date`.
-    Flags never drop a job.
+      Flags never drop a job.
 11. **Record:** append every job that reached step 4 to the history store: `shown` for jobs in the output, `skipped` for jobs dropped by filters, eligibility, or fit (with a short `reason`), `expired` for jobs that failed the open check. Don't record jobs skipped as already known.
 
 ## History
@@ -187,18 +250,18 @@ Read pages at a human pace. Don't open more than ~20 postings per source per run
 A log of every job the skill has looked at, so later runs don't show or re-check the same jobs.
 
 - Store: pick one per run, before Pipeline step 4, in this order:
-  - Shared file: `history.shared_file`. Use it whenever that path exists and can be written (Claude projects mount the shared folder at `/mnt/project-files/`; on a network mount, write the path with a trailing slash on the folder and never search the whole folder). It is CSV with header `link,company,role,source,first_seen,status,reason`, one job per line, `link` first, fields quoted when they contain a comma.
-  - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in this skill's `.gitignore` and never committed.
-  - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it only when neither file can be used (for example a synced or read-only skill folder under `~/.claude/skills/synced/` with no shared folder). When a file store is in use, don't read or write this tab; it stays as a backup of older entries.
+    - Shared file: `history.shared_file`. Use it whenever that path exists and can be written (Claude projects mount the shared folder at `/mnt/project-files/`; on a network mount, write the path with a trailing slash on the folder and never search the whole folder). It is CSV with header `link,company,role,source,first_seen,status,reason`, one job per line, `link` first, fields quoted when they contain a comma.
+    - Local file: `history.file`, relative to this skill folder. Use it only when the skill runs from a folder on the user's own computer (a local checkout used by Claude Code, Codex or similar) and the file can be read and written. Create the `history/` folder if it is missing. It is listed in this skill's `.gitignore` and never committed.
+    - Google Sheet fallback: tab `history.sheet_tab` in `tracker.sheet`. Use it only when neither file can be used (for example a synced or read-only skill folder under `~/.claude/skills/synced/` with no shared folder). When a file store is in use, don't read or write this tab; it stays as a backup of older entries.
 - For the shared file, always use `scripts/history.py` in this skill's folder (Python 3 standard library; give its full path). `$FILE` below is `history.shared_file`. It reads the file itself, so the store never enters the context:
-  - Check: after Pipeline step 3, send every candidate in one call, one per line as `link<TAB>company<TAB>role`:
-    `python3 scripts/history.py check "$FILE" --repost-days 30 <<'EOF'` … `EOF`
-    It prints one line per job in the same order: `NEW`, `SEEN` (skip it) or `REPOST` (same company + role under a new link, first seen more than `repost_after_days` ago: keep it with the Pipeline step 10 flag). It matches links after removing tracking params (LinkedIn by job id, `gh_jid` and similar kept), then company + role ignoring legal suffixes, punctuation and seniority words.
-  - Add: at the end of the run, one call with every job that reached step 4, one per line as `link<TAB>company<TAB>role<TAB>source<TAB>status<TAB>reason`:
-    `python3 scripts/history.py add "$FILE" <<'EOF'` … `EOF`
-    It stamps today's date, skips a job already logged with the same status, appends in one write and checks the write. Keep tabs out of the fields.
-  - Stats: `python3 scripts/history.py stats "$FILE"` for `/job-search history`.
-  - If Python isn't available, fall back to `grep -F -i -m1` on the link or job id per candidate and append CSV lines with `cat >>`. Never read the file whole, and never rewrite, reorder or delete its lines.
+    - Check: after Pipeline step 3, send every candidate in one call, one per line as `link<TAB>company<TAB>role`:
+      `python3 scripts/history.py check "$FILE" --repost-days 30 <<'EOF'` … `EOF`
+      It prints one line per job in the same order: `NEW`, `SEEN` (skip it) or `REPOST` (same company + role under a new link, first seen more than `repost_after_days` ago: keep it with the Pipeline step 10 flag). It matches links after removing tracking params (LinkedIn by job id, `gh_jid` and similar kept), then company + role ignoring legal suffixes, punctuation and seniority words.
+    - Add: at the end of the run, one call with every job that reached step 4, one per line as `link<TAB>company<TAB>role<TAB>source<TAB>status<TAB>reason`:
+      `python3 scripts/history.py add "$FILE" <<'EOF'` … `EOF`
+      It stamps today's date, skips a job already logged with the same status, appends in one write and checks the write. Keep tabs out of the fields.
+    - Stats: `python3 scripts/history.py stats "$FILE"` for `/job-search history`.
+    - If Python isn't available, fall back to `grep -F -i -m1` on the link or job id per candidate and append CSV lines with `cat >>`. Never read the file whole, and never rewrite, reorder or delete its lines.
 - Still check the tracker (`tracker.tab`) for jobs already applied to or saved, as in Pipeline step 4; the history store does not replace it.
 - Sheet tab layout: row 1 headers `company`, `role`, `link`, `source`, `first_seen`, `status`, `reason`, one job per row. If the tab is missing, create it with those headers (adding this tab is allowed; never touch the tracker tab's columns). Read the whole tab once per run; append all new rows in one write at the end of the run.
 - Name the store used in the counts line: `History: shared`, `History: local`, `History: sheet`, or `History: unavailable`.
@@ -230,11 +293,11 @@ Use this format. Nothing else before it.
 Sources: [source (count), ...] · Skipped: [source — reason]
 
 1. **[Company] — [Job title]**
-   - Verdict: [Apply / Apply after tailoring] — [X of Y] must-haves · Gaps: [missing must-haves or "None"]
-   - Eligibility: [Confirmed / Unclear] — [region as stated]
-   - Salary: [as published / Not stated] · Posted: [YYYY-MM-DD / Not stated]
-   - Link: [URL] (via [source])
-   - ⚠ [flag, only when Pipeline step 10 applies]
+    - Verdict: [Apply / Apply after tailoring] — [X of Y] must-haves · Gaps: [missing must-haves or "None"]
+    - Eligibility: [Confirmed / Unclear] — [region as stated]
+    - Salary: [as published / Not stated] · Posted: [YYYY-MM-DD / Not stated]
+    - Link: [URL] (via [source])
+    - ⚠ [flag, only when Pipeline step 10 applies]
 ```
 
 After the list, ask: "Which ones should I save to the tracker?"

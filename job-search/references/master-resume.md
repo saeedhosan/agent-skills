@@ -73,7 +73,7 @@ US-based cybersecurity SaaS company.
 
 ### Sendocs, Secure Document Collection SaaS — Oct 2026 – Present
 
-Stack: Laravel 13, PHP 8.4, React, TypeScript, PostgreSQL, Docker. Links: github.com/saeedhosan/sendocs | sendocs.saeedhosan.com
+Stack: Laravel 13, PHP 8.4, React, TypeScript, PostgreSQL, Docker. Links: github.com/saeedhosan/sendocs | sendocs.app
 
 - Built an account-free document collection workflow (Laravel API + React UI) that replaces email attachments with secure, trackable upload links.
 - Protected documents with hashed, expiring magic-link tokens, validated private uploads, and short-lived signed download URLs.

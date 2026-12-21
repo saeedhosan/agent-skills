@@ -2,7 +2,7 @@
 name: job-apply
 description: Tailor the user's resume to one job posting as a clean, 1-page, ATS-optimized resume with XYZ-formula impact bullets and a human tone. Use when the user runs /job-apply with a job URL, pasted job description, or browser tab, or asks to tailor their resume for a specific job.
 metadata:
-  version: "1.2.0"
+    version: "1.2.1"
 ---
 
 # Job Apply
@@ -90,8 +90,8 @@ Fit gate (after the answers): if fewer than half the `must` keywords are covered
 ## Step 6 — Write bullets (Google XYZ formula)
 
 - Shape: "Accomplished [X] as measured by [Y], by doing [Z]." Lead with the result, then the method.
-  - Good: "Cut AI campaign query time from ~850ms to ~150ms by adding composite indexes after EXPLAIN analysis."
-  - Bad: "Responsible for optimizing database queries using indexes."
+    - Good: "Cut AI campaign query time from ~850ms to ~150ms by adding composite indexes after EXPLAIN analysis."
+    - Bad: "Responsible for optimizing database queries using indexes."
 - Y must be a real metric from the master. Prefer business impact: revenue, orders, users, throughput, latency, cost, time saved, incidents, security risk removed.
 - Where no metric exists, state a concrete outcome ("prevented cross-tenant data access") instead of a vague one.
 - One idea per bullet. 1–2 lines each. Every bullet starts with a different strong past-tense verb (Cut, Built, Increased, Prevented, Moved, Integrated, Fixed, Designed, Mentored).
@@ -126,17 +126,18 @@ Build the resume as HTML and render it straight to PDF with headless Chromium. D
 2. Page size: Letter by default; A4 if the job is in a country that uses A4 and the user hasn't said otherwise. For A4, set `--page-width: 210mm`, `--page-height: 297mm`, and `@page { size: 210mm 297mm; }`.
 3. Render and fit:
 
-   ```bash
-   node scripts/render.mjs [file name].html [file name].pdf --fit
-   ```
+    ```bash
+    node scripts/render.mjs [file name].html [file name].pdf --fit
+    ```
 
-   For 2 pages add `--max-pages 2`. `--fit` starts from Classic Pure spacing and adjusts section spacing, then line height, then body size (up to 10.5 pt) so the content fills 96–99.5% of the last page. It writes the values back into the HTML and prints a JSON report. The script loads the bundled fonts itself, so the HTML can live in any folder. It needs Playwright (`npm i -D playwright && npx playwright install chromium`); it falls back to a system Chrome.
+    For 2 pages add `--max-pages 2`. `--fit` starts from Classic Pure spacing and adjusts section spacing, then line height, then body size (up to 10.5 pt) so the content fills 96–99.5% of the last page. It writes the values back into the HTML and prints a JSON report. The script loads the bundled fonts itself, so the HTML can live in any folder. It needs Playwright (`npm i -D playwright && npx playwright install chromium`); it falls back to a system Chrome.
+
 4. Act on the report and re-run until `status` is `ok` and `singleWordLines` is empty:
-   - `too-wide` → shorten the lines in `tooWide` (e.g. show `LinkedIn` instead of the full URL as the link text). Otherwise Chrome shrinks the whole PDF to fit.
-   - `overflow` → cut the lowest-ranked bullet or skill item.
-   - `underfill` → add the next most relevant bullet (master, then reserve) or a skills line. Never pad with filler.
-   - `singleWordLines` → reword those lines (shorter or longer) so the last line has at least two words.
-   - `fonts` must show `IBM Plex Sans`. Anything else means the bundled fonts didn't load; check that `assets/fonts/` exists and re-run.
+    - `too-wide` → shorten the lines in `tooWide` (e.g. show `LinkedIn` instead of the full URL as the link text). Otherwise Chrome shrinks the whole PDF to fit.
+    - `overflow` → cut the lowest-ranked bullet or skill item.
+    - `underfill` → add the next most relevant bullet (master, then reserve) or a skills line. Never pad with filler.
+    - `singleWordLines` → reword those lines (shorter or longer) so the last line has at least two words.
+    - `fonts` must show `IBM Plex Sans`. Anything else means the bundled fonts didn't load; check that `assets/fonts/` exists and re-run.
 5. File name: `Saeed_Hosan_<Job_Title>_Resume.pdf`. Keep the HTML next to it so later edits re-render the same way.
 
 If there is no shell or Node.js, write the HTML file, copy `assets/fonts/` next to it as `fonts/`, and tell the user to open it in Chrome and print it (Destination "Save as PDF", Margins "Default", Headers and footers off).
@@ -147,10 +148,10 @@ The HTML next to the PDF is the editable source. Never edit the PDF.
 
 - **User asks for a change** ("reword the second Bright bullet", "add Kubernetes"): edit the HTML, keep every claim true to the master and reserve files (Step 3 rules apply to new skills), re-run `render.mjs --fit`, fix what the report flags, and deliver the new PDF.
 - **`/job-apply editable`:** only on this command, never by default.
-  1. Take the latest resume generated in this session; if none, the newest `*_Resume.html` in the working folder. Name it in one line.
-  2. Insert the contents of `assets/editable.html` right before `</body>` (skip if a `.toolbar` is already there). Make sure `fonts/` sits next to the HTML (`render.mjs` copies it; otherwise copy `assets/fonts/`).
-  3. Tell the user: open the `.html` in Chrome and click any text to edit; click **Save as PDF** (Destination "Save as PDF", Margins "Default", Headers and footers off); click **Download HTML** to keep the edited source and replace the old `.html` with it.
-  4. Browser edits skip the layout checks. If the user changed more than a few words, offer to re-run `render.mjs --fit` on the downloaded HTML.
+    1. Take the latest resume generated in this session; if none, the newest `*_Resume.html` in the working folder. Name it in one line.
+    2. Insert the contents of `assets/editable.html` right before `</body>` (skip if a `.toolbar` is already there). Make sure `fonts/` sits next to the HTML (`render.mjs` copies it; otherwise copy `assets/fonts/`).
+    3. Tell the user: open the `.html` in Chrome and click any text to edit; click **Save as PDF** (Destination "Save as PDF", Margins "Default", Headers and footers off); click **Download HTML** to keep the edited source and replace the old `.html` with it.
+    4. Browser edits skip the layout checks. If the user changed more than a few words, offer to re-run `render.mjs --fit` on the downloaded HTML.
 
 ## Step 10 — Quality checks (do all before delivering)
 
@@ -173,7 +174,7 @@ Deliver the PDF, then only this:
 - Reserve used: [reserve bullets used, a few words each, or "None"]
 - Confirmed this session: [facts the user confirmed, to add to master-resume.md, or "None"]
 - Changes:
-  - [what was added, reordered, or cut — 3–5 short lines]
+    - [what was added, reordered, or cut — 3–5 short lines]
 - Ask: [any metric or fact needed to strengthen a bullet, or omit this line]
 ```
 

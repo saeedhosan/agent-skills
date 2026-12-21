@@ -2,7 +2,7 @@
 name: job-match
 description: Match one job (URL, pasted job description, or current browser tab) against the user's resume with a minimal verdict, or triage a whole job list with `all` into an apply/skip table.
 metadata:
-  version: "1.0.0"
+    version: "1.0.1"
 ---
 
 # Job Match
@@ -26,21 +26,21 @@ metadata:
 
 ```yaml
 resume:
-  default: full_stack
-  profiles:
-    backend:
-      file: resumes/backend.md
-      fallback: https://drive.google.com/file/d/1PNnn3GGzrV0Xh4InJDWlNqqMvXc3GAd4/view?usp=drive_link
-    full_stack:
-      file: resumes/full_stack.md
-      fallback: https://drive.google.com/file/d/1k3hqiTck-j_WvdVHs6a5g39exq5GNvmm/view?usp=drive_link
+    default: full_stack
+    profiles:
+        backend:
+            file: resumes/backend.md
+            fallback: https://drive.google.com/file/d/1PNnn3GGzrV0Xh4InJDWlNqqMvXc3GAd4/view?usp=drive_link
+        full_stack:
+            file: resumes/full_stack.md
+            fallback: https://drive.google.com/file/d/1k3hqiTck-j_WvdVHs6a5g39exq5GNvmm/view?usp=drive_link
 
 candidate:
-  location: Dhaka, Bangladesh (UTC+6)
-  employment: full-time
-  work_modes: Remote, Onsite in Bangladesh
-  no_degree_required: true
-  avoid: agencies, outsourcing, freelance, WordPress-focused
+    location: Dhaka, Bangladesh (UTC+6)
+    employment: full-time
+    work_modes: Remote, Onsite in Bangladesh
+    no_degree_required: true
+    avoid: agencies, outsourcing, freelance, WordPress-focused
 ```
 
 ## Location Rule (both modes)
@@ -78,15 +78,15 @@ candidate:
 
 1. Extract eligibility region, employment type, work mode, degree, salary, posting date. Use `Not stated` when absent.
 2. Eligibility for the candidate's location:
-   - `Confirmed` — worldwide, Asia, APAC, or Bangladesh named
-   - `Unclear` — remote with no region stated
-   - `Not eligible` — explicit restriction excluding Bangladesh, per the Location Rule
-   - Header-only locations follow the Location Rule (`Unclear`)
+    - `Confirmed` — worldwide, Asia, APAC, or Bangladesh named
+    - `Unclear` — remote with no region stated
+    - `Not eligible` — explicit restriction excluding Bangladesh, per the Location Rule
+    - Header-only locations follow the Location Rule (`Unclear`)
 3. List the posting's must-have requirements and check each against explicit resume evidence.
 4. Verdict:
-   - `Skip` — Not eligible, degree required, not full-time, agency/freelance/WordPress-focused, or fewer than half the must-haves covered
-   - `Apply` — eligibility Confirmed or Unclear and all or all-but-one must-haves covered
-   - `Apply after tailoring` — otherwise
+    - `Skip` — Not eligible, degree required, not full-time, agency/freelance/WordPress-focused, or fewer than half the must-haves covered
+    - `Apply` — eligibility Confirmed or Unclear and all or all-but-one must-haves covered
+    - `Apply after tailoring` — otherwise
 
 ## Rules
 
@@ -104,12 +104,13 @@ Use exactly this format. Nothing before or after it. Omit `Gaps` only when every
 ## [Company] — [Job title]
 
 Verdict: [Apply / Apply after tailoring / Skip] — [X of Y must-haves]
-  - Eligibility: [Confirmed / Unclear / Not eligible] — [region as stated]
-  - Employment: [ ]
-  - Work mode: [ ]
-  - Degree: [ ]
-  - Salary: [ ]
-  - Posted: [YYYY-MM-DD / Not stated]
+
+- Eligibility: [Confirmed / Unclear / Not eligible] — [region as stated]
+- Employment: [ ]
+- Work mode: [ ]
+- Degree: [ ]
+- Salary: [ ]
+- Posted: [YYYY-MM-DD / Not stated]
 - Matches: [covered must-haves, comma-separated]
 - Gaps: [missing or partial must-haves, comma-separated]
 - Tracker: [Row N, Role, Status, Applied at — or "No earlier applications"]
@@ -122,8 +123,9 @@ When Step 2b finds the same job, use this instead:
 ## [Company] — [Job title]
 
 Already applied
-  - Row [N]: [Role], [Status], applied [date]
-  - Link on file: [Job Link]
+
+- Row [N]: [Role], [Status], applied [date]
+- Link on file: [Job Link]
 ```
 
 ## All Mode
@@ -161,9 +163,9 @@ Use exactly this format. Nothing before or after it. Apply rows first, then Skip
 
 [N] discovered, [N] apply, [N] skip
 
-| Company | Job title | Verdict | Reason | Link |
-| ------- | --------- | ------- | ------ | ---- |
-| [ ]     | [ ]       | [Apply / Skip] | [ ] | [URL / Not stated] |
+| Company | Job title | Verdict        | Reason | Link               |
+| ------- | --------- | -------------- | ------ | ------------------ |
+| [ ]     | [ ]       | [Apply / Skip] | [ ]    | [URL / Not stated] |
 ```
 
 If no job cards are found, say exactly: `No job listings found.`

@@ -2,7 +2,7 @@
 name: job-outreach
 description: Find the right person for a job (hiring manager, recruiter, or team engineer) and draft short, impact-first outreach (LinkedIn note, email, optional cover letter) from the user's resume. Use when the user runs /job-outreach or asks to reach out, contact a recruiter, or write a cover letter for a specific job.
 metadata:
-  version: "1.1.0"
+    version: "1.1.1"
 ---
 
 # Job Outreach
@@ -62,9 +62,9 @@ Never use personal phone numbers or home addresses, even if found.
 
 - Email subject: role and one hook, under 8 words ("Backend Engineer: Laravel, multi-tenant SaaS").
 - Body: 3–5 short sentences.
-  1. Applied for [role] (or interested in it), one line.
-  2. One or two results that match their top must-haves.
-  3. A small, clear ask: a 15-minute call, or who the right person is.
+    1. Applied for [role] (or interested in it), one line.
+    2. One or two results that match their top must-haves.
+    3. A small, clear ask: a 15-minute call, or who the right person is.
 - Sign-off: name, LinkedIn, GitHub. No phone unless asked.
 
 ### Referral ask (`referral`)
@@ -101,18 +101,22 @@ Show the change, get a yes, and never delete or overwrite a cell without asking.
 ## [Company] — [Role]
 
 Contacts
+
 - [Name], [title] — [why] — [LinkedIn URL / email] ([source])
 
 Hook: [the result used]
 
 LinkedIn note ([N] chars)
+
 > [text]
 
 Email / message
 Subject: [subject]
+
 > [body]
 
 Cover letter (only if requested)
+
 > [text]
 ```
 

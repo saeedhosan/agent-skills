@@ -45,7 +45,7 @@ Backend Engineer with 5+ years of experience building SaaS, e-commerce, and mult
 
 ### Sendocs, Secure Document Collection SaaS — Oct 2026 – Present
 
-Stack: Laravel 13, PHP 8.4, React, TypeScript, PostgreSQL, Docker. Links: github.com/saeedhosan/sendocs | sendocs.saeedhosan.com
+Stack: Laravel 13, PHP 8.4, React, TypeScript, PostgreSQL, Docker. Links: github.com/saeedhosan/sendocs | sendocs.app
 
 - Built an account-free document collection workflow (Laravel API + React UI) that replaces scattered email attachments with secure, trackable upload links, allowing clients to submit files without creating accounts.
 - Protected client documents and access by using hashed, expiring magic-link tokens, validated private uploads, and short-lived signed download URLs.
