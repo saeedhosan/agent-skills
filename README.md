@@ -21,31 +21,32 @@ npx skills add saeedhosan/agent-skills -s job-tracker
 npx skills add saeedhosan/agent-skills -s job-outreach
 npx skills add saeedhosan/agent-skills -s job-search
 npx skills add saeedhosan/agent-skills -s job-setup
+npx skills add saeedhosan/agent-skills -s tech-teacher
 ```
 
 ## Usage
 
 Skills are invoked in chat with `/` followed by the skill name:
 
-| Command       | Skill                | Description                                                   |
-| ------------- | -------------------- | ------------------------------------------------------------- |
-| `/owasp`      | OWASP Security Audit | Run a standard OWASP security assessment across the codebase  |
-| `/owasp deep` | OWASP Deep Audit     | Same as above with attacker mindset, deeper DB/infra scrutiny |
-| `/concise`    | Concise Mode         | Switch the assistant to high-signal, low-fluff communication  |
-| `/saas-idea`  | SaaS Idea Finder     | Guided interview to discover, validate, and shape a SaaS idea |
-| `/job-interview` | Job Interview     | Realistic, company-aware mock interview with a scored report  |
-| `/job-match`  | Job Match            | Match a job URL, pasted description, or browser tab to your resume |
-| `/job-match all` | Job Match (list)  | Triage a job list (tab, list URL, or pasted) into apply/skip  |
-| `/job-apply` | Job Apply            | Tailor a 1-page, ATS-optimized resume to a job posting        |
-| `/job-tracker` | Job Tracker        | Log applications, check duplicates, update status, draft follow-ups, sync Gmail |
-| `/job-outreach` | Job Outreach     | Find the hiring contact and draft short, impact-first outreach |
-| `/job-setup`  | Job Setup          | Personalize, check, and update the job skills with your data  |
-| `/job-search` | Job Search         | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
+| Command | Skill | Description |
+|---|---|---|
+| `/owasp` | OWASP Security Audit | Run a standard OWASP security assessment across the codebase |
+| `/owasp deep` | OWASP Deep Audit | Same as above with attacker mindset, deeper DB/infra scrutiny |
+| `/concise` | Concise Mode | Switch the assistant to high-signal, low-fluff communication |
+| `/saas-idea` | SaaS Idea Finder | Guided interview to discover, validate, and shape a SaaS idea |
+| `/job-interview` | Job Interview | Realistic, company-aware mock interview with a scored report |
+| `/job-match` | Job Match | Match a job URL, pasted description, or browser tab to your resume |
+| `/job-match all` | Job Match (list) | Triage a job list (tab, list URL, or pasted) into apply/skip |
+| `/job-apply` | Job Apply | Tailor a 1-page, ATS-optimized resume to a job posting |
+| `/job-tracker` | Job Tracker | Log applications, check duplicates, update status, draft follow-ups, sync Gmail |
+| `/job-outreach` | Job Outreach | Find the hiring contact and draft short, impact-first outreach |
+| `/job-setup` | Job Setup | Personalize, check, and update the job skills with your data |
+| `/job-search` | Job Search | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
+| `/tech-teacher` | Tech Teacher | Teach software engineering, systems, security, infrastructure, and applied AI |
 
 ### Examples
 
 ```
-
 /owasp
 /owasp deep
 /concise
@@ -62,5 +63,5 @@ Skills are invoked in chat with `/` followed by the skill name:
 /job-tracker add https://jobs.example.com/backend-engineer
 /job-tracker follow-ups
 /job-outreach https://jobs.example.com/backend-engineer cover
-
+/tech-teacher
 ```
