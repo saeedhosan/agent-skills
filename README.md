@@ -22,6 +22,7 @@ npx skills add saeedhosan/agent-skills -s job-outreach
 npx skills add saeedhosan/agent-skills -s job-search
 npx skills add saeedhosan/agent-skills -s job-setup
 npx skills add saeedhosan/agent-skills -s tech-teacher
+npx skills add saeedhosan/agent-skills -s my-assistant
 ```
 
 ## Usage
@@ -43,6 +44,7 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-setup` | Job Setup | Personalize, check, and update the job skills with your data |
 | `/job-search` | Job Search | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
 | `/tech-teacher` | Tech Teacher | Teach software engineering, systems, security, infrastructure, and applied AI |
+| `/my-assistant` | My Assistant | Daily assistant for tasks, inbox, career and projects: `today`, `tasks`, `inbox`, `career`, `projects`, `week` |
 
 ### Examples
 
@@ -64,4 +66,5 @@ Skills are invoked in chat with `/` followed by the skill name:
 /job-tracker follow-ups
 /job-outreach https://jobs.example.com/backend-engineer cover
 /tech-teacher
+/my-assistant today
 ```
