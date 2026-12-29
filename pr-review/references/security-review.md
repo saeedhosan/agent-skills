@@ -1,47 +1,30 @@
 # Security Review
 
-Review security in the context of the application's actual trust boundaries, data sensitivity, deployment model, and framework. Use OWASP ASVS and Cheat Sheets, CWE, NIST SSDF, and official framework/vendor guidance when relevant.
+Review the changed code in the context of its trust boundaries, data sensitivity, framework, and deployment model. Focus on reachable risks introduced or exposed by the PR.
 
-## Threat and trust boundaries
+## Focus areas
 
-Identify:
-- Untrusted inputs: HTTP requests, uploads, messages, webhooks, CLI input, imported data, and third-party responses.
-- Identity and privilege boundaries: users, roles, service accounts, internal services, and administrators.
-- Data boundaries: tenant, owner, organization, project, and resource-level access.
-- Sensitive data: credentials, tokens, personal data, payment data, documents, and internal metadata.
+- **Identity and access:** authentication, authorization, ownership, roles, IDOR/BOLA, and privilege boundaries.
+- **Input and output:** validation, canonicalization, encoding, injection, and unsafe deserialization.
+- **Web and APIs:** CSRF, XSS, SSRF, CORS, rate limits, security headers, and webhook verification where relevant.
+- **Data and files:** tenant isolation, sensitive data, secrets, uploads, storage permissions, signed URLs, retention, and deletion.
+- **Infrastructure and dependencies:** least privilege, unsafe defaults, vulnerable dependencies, exposed diagnostics, and secret leakage.
 
-Trace how untrusted data reaches privileged operations, queries, file paths, templates, commands, logs, and external network requests.
-
-## Core checks
-
-- **Authentication:** session/token validation, expiry, revocation, MFA flows, credential handling, and account recovery.
-- **Authorization:** server-side enforcement, resource ownership, role checks, IDOR/BOLA, privilege escalation, and deny-by-default behavior.
-- **Input handling:** validation, canonicalization, output encoding, parameterized queries, safe deserialization, and injection risks.
-- **Web/API security:** CSRF, XSS, SSRF, CORS, security headers, rate limits, request size limits, and webhook signature verification as applicable.
-- **Data protection:** encryption in transit and at rest where required, secret management, least privilege, retention, deletion, and accidental exposure.
-- **File handling:** type/content validation, size limits, safe names and paths, storage permissions, malware considerations, and signed URL scope/expiry.
-- **Multi-tenancy:** tenant scoping in reads, writes, caches, queues, background jobs, search, storage, and exports. Verify that identifiers cannot cross tenant boundaries.
-- **Database:** least-privilege access, parameterization, migration safety, sensitive fields, transactions, and unsafe raw queries.
-- **Dependencies and supply chain:** known vulnerable packages, suspicious install scripts, unpinned or untrusted sources, and lockfile changes.
-- **Configuration and operations:** debug mode, exposed diagnostics, permissive permissions, secret leakage, unsafe defaults, and logging of sensitive values.
+Trace untrusted input to privileged operations, queries, file paths, commands, templates, logs, and external requests.
 
 ## Evidence standard
 
-A security finding should identify:
-1. The affected trust or privilege boundary.
-2. The attacker's required access and realistic preconditions.
-3. The vulnerable data/control flow.
-4. The security impact.
-5. Why existing controls do not prevent it.
-6. A concrete mitigation.
+For each security finding, establish the affected boundary, realistic preconditions, reachable data or control flow, impact, and why existing protections do not stop it. Do not call a pattern vulnerable without verifying reachability and exploit conditions. Separate confirmed vulnerabilities from defense-in-depth suggestions.
 
-Do not label code vulnerable merely because it uses a potentially risky API. Verify reachability, input control, framework protections, and exploit conditions. Distinguish confirmed vulnerabilities from defense-in-depth recommendations.
+## Trusted references
 
-## Security references
+Use the relevant primary guidance; do not repeat generic checklists when a focused source is available.
 
-- OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
-- OWASP ASVS: https://owasp.org/www-project-application-security-verification-standard/
-- OWASP Top 10: https://owasp.org/www-project-top-ten/
-- CWE: https://cwe.mitre.org/
-- NIST SSDF: https://csrc.nist.gov/Projects/ssdf
-- Official framework security documentation and advisories for the project's actual versions.
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
+- [OWASP Application Security Verification Standard (ASVS)](https://owasp.org/www-project-application-security-verification-standard/)
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [CWE](https://cwe.mitre.org/)
+- [NIST Secure Software Development Framework](https://csrc.nist.gov/Projects/ssdf)
+- [Official framework security guidance and advisories](https://owasp.org/www-project-top-ten/)
+
+For a dedicated application-wide security audit, use the repository's [OWASP skill](../../owasp/SKILL.md). Keep PR security review scoped to the changed code and its affected paths.
