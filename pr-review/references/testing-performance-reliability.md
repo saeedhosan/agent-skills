@@ -2,52 +2,27 @@
 
 ## Testing
 
-Assess tests by the behavior and risk they prove, not by raw test count or coverage percentage.
+Judge tests by the behavior and risk they verify—not test count or coverage alone. Check relevant unit, integration, API/contract, regression, negative-path, and migration tests.
 
-Check whether the change has appropriate:
-- Unit tests for domain logic and boundary conditions.
-- Integration tests for database, framework, queue, storage, and service interactions.
-- API/contract tests for externally consumed behavior.
-- Regression tests for the reported bug.
-- Negative-path tests for rejected input, permission failures, and dependency errors.
-- Migration tests or compatibility checks for schema changes.
-
-Tests should assert meaningful outcomes, isolate relevant state, and avoid passing merely because implementation details match. Check whether mocks hide the behavior that needs verification. Avoid requiring brittle tests for private implementation details.
+Tests should assert meaningful outcomes. Check whether mocks hide the behavior under review or tests depend on private implementation details.
 
 ## Performance
 
-Evaluate performance when the changed path or workload makes it material:
+Assess performance when material to the changed path:
 
-- Algorithmic time and space complexity.
-- Repeated work, avoidable allocations, and unnecessary serialization.
-- N+1 queries, unbounded queries, missing pagination, and inefficient indexes.
-- Network round trips, payload size, and synchronous work on latency-sensitive paths.
-- Cache correctness, invalidation, stampedes, and stale data.
-- Resource leaks and unbounded queues, buffers, or collections.
+- Time and space complexity; repeated work and avoidable allocations.
+- N+1 queries, unbounded reads, pagination, and indexes.
+- Network calls, payload size, serialization, and synchronous work.
+- Cache invalidation, resource leaks, and unbounded queues or buffers.
 
-Do not claim a performance regression without a credible workload, complexity argument, query evidence, or measurement. Avoid micro-optimizations without meaningful impact.
+Do not claim a regression without credible workload, code evidence, or measurement. Avoid low-impact micro-optimizations.
 
 ## Reliability and concurrency
 
-Check:
-- Race conditions and unsafe shared mutable state.
-- Transaction boundaries and atomicity.
-- Idempotency for retries, webhooks, jobs, and repeated requests.
-- Timeouts, cancellation, retry limits, and backoff.
-- Duplicate, delayed, reordered, or lost messages.
-- Partial failures across multiple services or storage systems.
-- Resource cleanup and graceful shutdown.
-- Consistency under concurrent updates.
+Check races, shared mutable state, transaction boundaries, idempotency, retries, timeouts, cancellation, ordering, partial failures, and resource cleanup.
 
-Retries must not silently duplicate irreversible side effects. Transactions should protect the invariants they are intended to protect.
+Ensure retries cannot silently duplicate irreversible side effects and transactions protect the invariants they are meant to protect.
 
-## Observability and operations
+## Operations
 
-For production-impacting behavior, assess whether failures can be diagnosed safely:
-- Useful structured logs and metrics for important outcomes.
-- No secrets or sensitive payloads in logs.
-- Health/readiness behavior where applicable.
-- Configuration validation and safe defaults.
-- Deployment sequencing, migration compatibility, rollback, and recovery.
-
-Do not demand telemetry for every small internal change. Focus on behavior that operators need to detect or troubleshoot.
+For production-impacting changes, consider safe logs and metrics, health checks, configuration validation, deployment order, migration compatibility, rollback, and recovery. Require only what the change makes necessary.
