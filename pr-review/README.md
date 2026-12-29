@@ -1,8 +1,6 @@
 # PR Review
 
-A codebase-first, evidence-driven pull request review skill for AI coding agents.
-
-It evaluates correctness, architecture, clean code, refactoring, security, edge cases, testing, performance, reliability, and compatibility—while prioritizing actionable defects over subjective style feedback.
+A focused, codebase-first skill for finding actionable defects and risks in pull requests.
 
 ## Install
 
@@ -12,15 +10,14 @@ npx skills add saeedhosan/agent-skills -s pr-review
 
 ## Use
 
-Invoke with `/pr-review` and provide a PR URL, branch, commit, or diff.
+- `/pr-review <PR URL>` — review a pull request.
+- `/pr-review deep <PR URL>` — trace deeper data, security, and failure paths.
 
-For a deeper assessment, ask for `/pr-review deep`.
-
-## Review references
+## Guides
 
 - [Review workflow](references/review-workflow.md)
-- [Engineering quality, architecture, and refactoring](references/engineering-quality.md)
+- [Engineering quality](references/engineering-quality.md)
 - [Security review](references/security-review.md)
 - [Correctness and edge cases](references/correctness-edge-cases.md)
 - [Testing, performance, and reliability](references/testing-performance-reliability.md)
-- [Findings and severity](references/review-findings.md)
+- [Finding format and severity](references/review-findings.md)
