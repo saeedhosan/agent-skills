@@ -23,6 +23,7 @@ npx skills add saeedhosan/agent-skills -s job-search
 npx skills add saeedhosan/agent-skills -s job-setup
 npx skills add saeedhosan/agent-skills -s tech-teacher
 npx skills add saeedhosan/agent-skills -s my-assistant
+npx skills add saeedhosan/agent-skills -s pr-review
 ```
 
 ## Usage
@@ -45,6 +46,8 @@ Skills are invoked in chat with `/` followed by the skill name:
 | `/job-search` | Job Search | Find open, eligible jobs across APIs, ATS boards, LinkedIn and more |
 | `/tech-teacher` | Tech Teacher | Teach software engineering, systems, security, infrastructure, and applied AI |
 | `/my-assistant` | My Assistant | Daily assistant for tasks, inbox, career and projects: `today`, `tasks`, `inbox`, `career`, `projects`, `week` |
+| `/pr-review` | PR Review | Review codebase changes for correctness, architecture, clean code, security, edge cases, tests, performance, and reliability |
+| `/pr-review deep` | PR Review (deep) | Perform deeper data-flow, threat-boundary, concurrency, and failure-path analysis |
 
 ### Examples
 
@@ -67,4 +70,6 @@ Skills are invoked in chat with `/` followed by the skill name:
 /job-outreach https://jobs.example.com/backend-engineer cover
 /tech-teacher
 /my-assistant today
+/pr-review https://github.com/owner/repo/pull/123
+/pr-review deep https://github.com/owner/repo/pull/123
 ```
